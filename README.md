@@ -4,7 +4,7 @@
 
 ### *Experience books differently.*
 
-An immersive, tactile 3D PDF book reader that turns any local PDF into a physical hardcover volume resting on a wooden reading table—running entirely in the browser with zero backend and zero paid APIs.
+An immersive, tactile 3D PDF book reader that turns any local PDF into a physical hardcover volume resting on a wooden reading table—running entirely in the browser.
 
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-yashdalwani-FF5F5F?style=for-the-badge&logo=buy-me-a-coffee&logoColor=white)](https://www.buymeacoffee.com/yashdalwani)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25%20Local%20Browser-2e7d32?style=for-the-badge)](#privacy)
