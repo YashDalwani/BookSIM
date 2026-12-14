@@ -1,0 +1,3655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>BookSIM — Experience books differently.</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- PDF.js 3.11.174 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    :root {
+      --glass-bg: rgba(24, 18, 14, 0.56);
+      --glass-bg-deep: rgba(14, 10, 8, 0.70);
+      --glass-highlight: rgba(255, 236, 205, 0.14);
+      --glass-border: rgba(255, 234, 200, 0.18);
+      --glass-top-edge: rgba(255, 245, 228, 0.34);
+      --glass-sheen: rgba(255, 224, 172, 0.16);
+      --glass-accent: #f5b952;
+      --glass-accent-glow: rgba(245, 185, 82, 0.55);
+      --glass-btn-hover: rgba(255, 238, 210, 0.12);
+      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body[data-theme="sunlit"] {
+      --glass-bg: rgba(46, 38, 32, 0.44);
+      --glass-bg-deep: rgba(28, 23, 19, 0.58);
+      --glass-highlight: rgba(255, 252, 244, 0.24);
+      --glass-border: rgba(255, 249, 236, 0.28);
+      --glass-top-edge: rgba(255, 255, 255, 0.48);
+      --glass-sheen: rgba(255, 248, 225, 0.22);
+      --glass-accent: #fbbf24;
+      --glass-accent-glow: rgba(251, 191, 36, 0.6);
+      --glass-btn-hover: rgba(255, 250, 240, 0.16);
+    }
+
+    body[data-theme="midnight"] {
+      --glass-bg: rgba(11, 14, 22, 0.58);
+      --glass-bg-deep: rgba(6, 8, 14, 0.76);
+      --glass-highlight: rgba(186, 208, 255, 0.12);
+      --glass-border: rgba(190, 212, 255, 0.17);
+      --glass-top-edge: rgba(214, 228, 255, 0.30);
+      --glass-sheen: rgba(255, 186, 110, 0.15);
+      --glass-accent: #fb923c;
+      --glass-accent-glow: rgba(251, 146, 60, 0.58);
+      --glass-btn-hover: rgba(190, 212, 255, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+      background: #140f0c;
+      color: #f5f5f4;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    /* Liquid Glass Surface — multi-layer refraction, specular top edge & pointer sheen */
+    .liquid-glass,
+    .liquid-pill {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(148deg, var(--glass-highlight) 0%, var(--glass-bg) 38%, var(--glass-bg-deep) 100%);
+      backdrop-filter: blur(28px) saturate(190%) brightness(1.06);
+      -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.06);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 24px 52px -12px rgba(0, 0, 0, 0.58),
+        0 4px 16px -4px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0.5px var(--glass-top-edge),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.24);
+      transition:
+        background 0.65s var(--spring-ease),
+        border-color 0.65s var(--spring-ease),
+        box-shadow 0.45s var(--spring-ease),
+        transform 0.42s var(--spring-ease);
+    }
+
+    .liquid-glass::before,
+    .liquid-pill::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 0%),
+        var(--glass-sheen),
+        transparent 68%
+      );
+      opacity: 0.9;
+      transition: opacity 0.4s ease;
+    }
+
+    .liquid-glass::after,
+    .liquid-pill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.02) 32%,
+        transparent 60%,
+        rgba(255, 255, 255, 0.04) 100%
+      );
+    }
+
+    .liquid-glass > *,
+    .liquid-pill > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .liquid-btn {
+      position: relative;
+      transition:
+        background-color 0.28s var(--spring-ease),
+        color 0.28s var(--spring-ease),
+        transform 0.34s var(--spring-ease),
+        box-shadow 0.34s var(--spring-ease),
+        border-color 0.34s var(--spring-ease);
+    }
+
+    .liquid-btn:hover {
+      background-color: var(--glass-btn-hover);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .liquid-btn:active {
+      transform: scale(0.92);
+    }
+
+    .liquid-cta {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.95) 0%, rgba(245, 158, 11, 0.92) 100%);
+      box-shadow:
+        0 8px 20px -6px var(--glass-accent-glow),
+        inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      transition:
+        transform 0.34s var(--spring-ease),
+        box-shadow 0.34s var(--spring-ease),
+        filter 0.3s ease;
+    }
+
+    .liquid-cta:hover {
+      filter: brightness(1.08);
+      box-shadow:
+        0 10px 26px -5px var(--glass-accent-glow),
+        inset 0 1px 1px rgba(255, 255, 255, 0.7);
+      transform: translateY(-1px);
+    }
+
+    .liquid-cta:active {
+      transform: scale(0.94);
+    }
+
+    /* Animated Liquid Popovers & Modals */
+    .liquid-popover {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(16px) scale(0.94);
+      filter: blur(8px);
+      transition:
+        opacity 0.34s var(--spring-ease),
+        transform 0.46s var(--spring-ease),
+        filter 0.34s var(--spring-ease),
+        visibility 0.34s;
+    }
+
+    .liquid-popover.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0) scale(1);
+      filter: blur(0px);
+    }
+
+    .liquid-modal-backdrop {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.36s var(--spring-ease), visibility 0.36s;
+    }
+
+    .liquid-modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .liquid-modal-card {
+      transform: translateY(18px) scale(0.93);
+      filter: blur(6px);
+      transition:
+        transform 0.48s var(--spring-ease),
+        filter 0.36s var(--spring-ease);
+    }
+
+    .liquid-modal-backdrop.is-open .liquid-modal-card {
+      transform: translateY(0) scale(1);
+      filter: blur(0px);
+    }
+
+    .liquid-progress {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.55) 0%, var(--glass-accent) 100%);
+      box-shadow: 0 0 12px var(--glass-accent-glow);
+      transition: width 0.5s var(--spring-ease);
+    }
+
+    .thumb-scroll::-webkit-scrollbar {
+      height: 5px;
+      width: 5px;
+    }
+
+    .thumb-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 9999px;
+    }
+
+    .thumb-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.24);
+      border-radius: 9999px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    #bottom-dock {
+      bottom: max(0.85rem, env(safe-area-inset-bottom));
+    }
+
+    .popover-dock {
+      bottom: calc(max(0.85rem, env(safe-area-inset-bottom)) + 4.3rem);
+      max-height: calc(100dvh - 6.8rem);
+      overflow-y: auto;
+      touch-action: pan-y;
+    }
+
+    @media (max-height: 500px) {
+      #bottom-dock {
+        bottom: max(0.35rem, env(safe-area-inset-bottom));
+      }
+      #dock-inner {
+        padding: 0.32rem 0.55rem;
+        gap: 0.25rem;
+      }
+      .popover-dock {
+        bottom: calc(max(0.35rem, env(safe-area-inset-bottom)) + 3.3rem);
+        max-height: calc(100dvh - 4.6rem);
+      }
+      #interaction-hint {
+        top: 0.5rem;
+        font-size: 10px;
+        padding: 0.25rem 0.7rem;
+      }
+      #brand-bar {
+        top: 0.45rem;
+      }
+    }
+
+    .brand-serif {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { border-color: rgba(245, 158, 11, 0.45); }
+      50% { border-color: rgba(245, 158, 11, 0.95); }
+    }
+
+    .drop-active {
+      animation: pulseBorder 1.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body data-theme="warm">
+  <!-- Full-Bleed 3D Desk & Book Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Hidden Local PDF File Input -->
+  <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" class="hidden" />
+
+  <!-- Minimal Atmospheric Brand Header & CTA (Liquid Glass Pills) -->
+  <header id="brand-bar" class="pointer-events-none fixed top-3.5 inset-x-3.5 sm:top-5 sm:inset-x-6 z-20 flex items-center justify-between gap-3">
+    <div class="liquid-pill pointer-events-auto flex items-baseline gap-2.5 rounded-full px-4 py-1.5">
+      <span class="brand-serif text-sm sm:text-base font-bold tracking-wide text-amber-100">BookSIM</span>
+      <span class="hidden sm:inline text-[11px] tracking-wide text-stone-300/80">Experience books differently.</span>
+    </div>
+
+    <button id="btn-coffee" type="button" class="liquid-pill liquid-btn pointer-events-auto flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] sm:text-xs font-medium text-amber-200/95 hover:text-amber-100">
+      <span>Buy me a coffee</span>
+      <span aria-hidden="true">☕</span>
+    </button>
+  </header>
+
+  <!-- Minimal Support Modal (Buy Me a Coffee — Liquid Glass) -->
+  <div id="coffee-modal" class="liquid-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-stone-950/65 p-4 backdrop-blur-md">
+    <div class="liquid-glass liquid-modal-card relative w-full max-w-sm rounded-[28px] p-6 text-center">
+      <button id="btn-close-coffee" type="button" class="liquid-btn absolute top-4 right-4 rounded-xl p-1.5 text-stone-300 hover:text-white" title="Close">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-300/25 bg-amber-400/15 text-2xl shadow-inner">
+        ☕
+      </div>
+      <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300/85">Immersive Digital Book Reader</p>
+      <h2 class="brand-serif mt-1 text-2xl font-bold text-stone-100">BookSIM</h2>
+      <p class="mt-1 text-xs italic text-stone-300/80">Experience books differently.</p>
+      <p class="mt-4 text-xs leading-relaxed text-stone-200/85">
+        BookSIM runs 100% locally in your browser with no ads or tracking. If it brought a little calm to your reading desk, consider supporting its craft.
+      </p>
+      <div class="mt-5 flex flex-col items-center justify-center gap-2.5">
+        <script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="yashdalwani" data-color="#FF5F5F" data-emoji="" data-font="Comic" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#ffffff" data-coffee-color="#FFDD00"></script>
+        <a href="https://www.buymeacoffee.com/yashdalwani" target="_blank" rel="noopener noreferrer" class="text-[11px] text-stone-300/80 underline decoration-stone-500/70 underline-offset-4 transition hover:text-amber-200">
+          buymeacoffee.com/yashdalwani
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Floating Hint (auto-fades on first interaction) -->
+  <div id="interaction-hint" class="liquid-pill pointer-events-none fixed top-16 sm:top-5 left-1/2 z-20 -translate-x-1/2 max-w-[92vw] truncate rounded-full px-4 py-1.5 text-[11px] tracking-wide text-stone-200/90 transition-all duration-700">
+    Click the cover to open &bull; Drag pages to peel &bull; Right-drag to orbit
+  </div>
+
+  <!-- Toast Notification (Liquid Glass Pill) -->
+  <div id="toast-box" class="liquid-pill pointer-events-none fixed top-16 left-1/2 z-50 -translate-x-1/2 translate-y-2 scale-95 opacity-0 rounded-full px-4 py-2 text-xs font-medium text-amber-100 transition-all duration-300">
+    Notification
+  </div>
+
+  <!-- Drag-and-Drop PDF Overlay -->
+  <div id="drop-overlay" class="pointer-events-none fixed inset-0 z-40 hidden items-center justify-center bg-stone-950/70 backdrop-blur-md">
+    <div class="liquid-glass drop-active flex flex-col items-center gap-3 rounded-[30px] border-2 border-dashed border-amber-400/70 px-10 py-8 text-center">
+      <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-200 shadow-inner">
+        <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+      </div>
+      <p class="text-base font-semibold text-stone-100">Drop your PDF onto the reading desk</p>
+      <p class="text-xs text-stone-300/80">Bound locally in your browser &bull; Page 1 becomes the front hardcover</p>
+    </div>
+  </div>
+
+  <!-- Slide-Up Thumbnail Drawer (Liquid Glass) -->
+  <aside id="thumb-drawer" class="liquid-glass liquid-popover popover-dock fixed left-1/2 z-30 w-[92vw] max-w-2xl rounded-[24px] p-3.5">
+    <div class="mb-2.5 flex items-center justify-between px-1">
+      <div>
+        <h3 id="book-title-label" class="text-xs font-semibold text-stone-100">The Art of Paper &amp; Light</h3>
+        <p id="book-meta-label" class="text-[11px] text-stone-300/75">10 pages &bull; Click any page to jump</p>
+      </div>
+      <button id="btn-close-thumbs" type="button" class="liquid-btn rounded-xl p-1.5 text-stone-300 hover:text-white" title="Close">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div id="thumb-grid" class="thumb-scroll flex gap-2.5 overflow-x-auto pb-1.5"></div>
+  </aside>
+
+  <!-- Slide-Up Ambient Soundscape Popover (Liquid Glass) -->
+  <aside id="ambient-popover" class="liquid-glass liquid-popover popover-dock fixed left-1/2 z-30 w-[90vw] max-w-xs rounded-[24px] p-4">
+    <div class="mb-3 flex items-center justify-between">
+      <div>
+        <h3 class="text-xs font-semibold text-stone-100">Ambient Soundscape</h3>
+        <p class="text-[10px] text-stone-300/75">100% local Web Audio synthesis</p>
+      </div>
+      <button id="btn-close-ambient" type="button" class="liquid-btn rounded-xl p-1.5 text-stone-300 hover:text-white" title="Close">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+      <button data-ambient="off" type="button" class="ambient-opt liquid-btn flex items-center gap-2 rounded-2xl border border-white/12 bg-white/5 px-3 py-2 text-left text-xs font-medium text-stone-200">
+        <span>🔇</span><span>Silence</span>
+      </button>
+      <button data-ambient="rain" type="button" class="ambient-opt liquid-btn flex items-center gap-2 rounded-2xl border border-white/12 bg-white/5 px-3 py-2 text-left text-xs font-medium text-stone-200">
+        <span>🌧️</span><span>Rainy Window</span>
+      </button>
+      <button data-ambient="fire" type="button" class="ambient-opt liquid-btn flex items-center gap-2 rounded-2xl border border-white/12 bg-white/5 px-3 py-2 text-left text-xs font-medium text-stone-200">
+        <span>🔥</span><span>Fireplace</span>
+      </button>
+      <button data-ambient="library" type="button" class="ambient-opt liquid-btn flex items-center gap-2 rounded-2xl border border-white/12 bg-white/5 px-3 py-2 text-left text-xs font-medium text-stone-200">
+        <span>🏛️</span><span>Quiet Library</span>
+      </button>
+    </div>
+
+    <div class="mt-3 flex items-center gap-2.5 border-t border-white/12 pt-3">
+      <span class="text-[11px] text-stone-300/80">Volume</span>
+      <input id="ambient-volume" type="range" min="0" max="100" value="45" class="h-1.5 flex-1 cursor-pointer accent-amber-400" />
+      <span id="ambient-vol-label" class="w-8 text-right text-[11px] text-stone-200">45%</span>
+    </div>
+  </aside>
+
+  <!-- Slide-Up Bookmarks Popover (Liquid Glass) -->
+  <aside id="bookmark-drawer" class="liquid-glass liquid-popover popover-dock fixed left-1/2 z-30 w-[90vw] max-w-sm rounded-[24px] p-4">
+    <div class="mb-3 flex items-center justify-between">
+      <div>
+        <h3 class="text-xs font-semibold text-stone-100">Bookmarks</h3>
+        <p class="text-[10px] text-stone-300/75">Saved locally per book &bull; Press B to toggle</p>
+      </div>
+      <button id="btn-close-bookmarks" type="button" class="liquid-btn rounded-xl p-1.5 text-stone-300 hover:text-white" title="Close">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <button id="btn-toggle-current-bookmark" type="button" class="mb-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-600/90 to-rose-500/90 px-3 py-2.5 text-xs font-semibold text-white shadow-lg shadow-rose-950/40 transition hover:brightness-110 active:scale-[0.97]">
+      <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+      </svg>
+      <span id="btn-toggle-bm-label">Bookmark Current Spread</span>
+    </button>
+
+    <div id="bookmark-list" class="thumb-scroll flex max-h-44 flex-col gap-1.5 overflow-y-auto"></div>
+  </aside>
+
+  <!-- Whisper-Quiet Minimal Floating Bottom Dock (Liquid Glass Capsule) -->
+  <footer id="bottom-dock" class="fixed left-1/2 z-30 -translate-x-1/2 max-w-[96vw]">
+    <div id="dock-inner" class="liquid-glass flex flex-col gap-1.5 rounded-[24px] px-2.5 py-2 sm:px-3 sm:py-2">
+      <!-- Luminous Reading Progress Bar -->
+      <div class="h-[2.5px] w-full overflow-hidden rounded-full bg-white/12">
+        <div id="progress-bar" class="liquid-progress h-full w-0 rounded-full"></div>
+      </div>
+
+      <div class="no-scrollbar flex items-center gap-0.5 overflow-x-auto sm:gap-1.5">
+        <!-- Upload PDF -->
+        <button id="btn-upload" type="button" class="liquid-cta flex shrink-0 items-center gap-1.5 rounded-2xl px-3 py-2 sm:py-1.5 text-xs font-semibold text-stone-950" title="Upload local PDF">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden sm:inline">Upload PDF</span>
+          <span class="sm:hidden">PDF</span>
+        </button>
+
+        <div class="mx-0.5 h-4 w-px shrink-0 bg-white/15"></div>
+
+        <!-- Prev / Page Counter / Next -->
+        <button id="btn-prev" type="button" class="liquid-btn shrink-0 rounded-xl p-2 sm:p-1.5 text-stone-100 disabled:opacity-30 disabled:pointer-events-none" title="Previous Page (←)">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <div class="min-w-[58px] sm:min-w-[82px] shrink-0 text-center text-[11px] sm:text-xs font-medium tracking-wide text-stone-100/95">
+          <span id="page-status">Cover</span>
+        </div>
+
+        <button id="btn-next" type="button" class="liquid-btn shrink-0 rounded-xl p-2 sm:p-1.5 text-stone-100 disabled:opacity-30 disabled:pointer-events-none" title="Next Page (→)">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <div class="mx-0.5 h-4 w-px shrink-0 bg-white/15"></div>
+
+        <!-- Camera View Cycler -->
+        <button id="btn-camera" type="button" class="liquid-btn flex shrink-0 items-center gap-1 rounded-xl p-2 sm:px-2.5 sm:py-1.5 text-xs font-medium text-stone-200 hover:text-white" title="Cycle Camera View (Reading / Top-Down / Desk 3/4 / Free Orbit)">
+          <svg class="h-4 w-4 sm:h-3.5 sm:w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span id="camera-label" class="hidden md:inline">Reading</span>
+        </button>
+
+        <!-- Zoom Controls (Desktop / Tablet; phones use native pinch-to-zoom) -->
+        <button id="btn-zoom-out" type="button" class="liquid-btn hidden sm:inline-flex shrink-0 rounded-xl p-1.5 text-stone-200 hover:text-white" title="Zoom Out (-)">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+          </svg>
+        </button>
+        <button id="btn-zoom-in" type="button" class="liquid-btn hidden sm:inline-flex shrink-0 rounded-xl p-1.5 text-stone-200 hover:text-white" title="Zoom In (+)">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+
+        <div class="mx-0.5 h-4 w-px shrink-0 bg-white/15"></div>
+
+        <!-- Desk Atmosphere Cycler -->
+        <button id="btn-theme" type="button" class="liquid-btn flex shrink-0 items-center gap-1 rounded-xl p-2 sm:px-2.5 sm:py-1.5 text-xs font-medium text-amber-200" title="Cycle Desk Atmosphere (Warm Study / Sunlit Desk / Midnight Lamp)">
+          <span id="theme-icon">🕯️</span>
+          <span id="theme-label" class="hidden md:inline">Warm Study</span>
+        </button>
+
+        <!-- Thumbnails Drawer -->
+        <button id="btn-thumbs" type="button" class="liquid-btn shrink-0 rounded-xl p-2 sm:p-1.5 text-stone-200 hover:text-white" title="Pages Overview">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+        </button>
+
+        <!-- Bookmarks (Local Storage) -->
+        <button id="btn-bookmark" type="button" class="liquid-btn relative shrink-0 rounded-xl p-2 sm:p-1.5 text-stone-200 hover:text-white" title="Bookmarks (Press B to quick-bookmark)">
+          <svg id="icon-bookmark-outline" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          <svg id="icon-bookmark-filled" class="hidden h-4 w-4 text-rose-400" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          <span id="bookmark-dot" class="hidden absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-rose-400 shadow-[0_0_6px_rgba(251,113,133,0.9)]"></span>
+        </button>
+
+        <!-- Background Ambient Sounds -->
+        <button id="btn-ambient" type="button" class="liquid-btn relative shrink-0 rounded-xl p-2 sm:p-1.5 text-stone-300 hover:text-white" title="Background Ambient Sounds">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+          </svg>
+          <span id="ambient-active-dot" class="hidden absolute top-1 right-1 h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]"></span>
+        </button>
+
+        <!-- Tactile Sound Toggle -->
+        <button id="btn-sound" type="button" class="liquid-btn shrink-0 rounded-xl p-2 sm:p-1.5 text-stone-200 hover:text-white" title="Toggle Tactile Page Audio">
+          <svg id="icon-sound-on" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="icon-sound-off" class="hidden h-4 w-4 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Configure PDF.js worker
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    /* =========================================================================
+     * 1. TACTILE AUDIO ENGINE (Web Audio API — Page Rustle & Hardcover Thud)
+     * ========================================================================= */
+    const TactileAudio = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playPageFlip(volume = 0.28) {
+        if (!enabled) return;
+        const c = ensureCtx();
+        if (!c) return;
+        try {
+          const now = c.currentTime;
+          const dur = 0.34;
+          const bufSize = Math.floor(c.sampleRate * dur);
+          const buffer = c.createBuffer(1, bufSize, c.sampleRate);
+          const data = buffer.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < bufSize; i++) {
+            const t = i / bufSize;
+            const env = Math.sin(Math.PI * t) * Math.pow(1 - t, 0.45);
+            const white = Math.random() * 2 - 1;
+            last = last * 0.62 + white * 0.38;
+            data[i] = last * env;
+          }
+          const src = c.createBufferSource();
+          src.buffer = buffer;
+
+          const bp = c.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(1400, now);
+          bp.frequency.exponentialRampToValueAtTime(620, now + dur);
+          bp.Q.value = 1.1;
+
+          const gain = c.createGain();
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          src.connect(bp);
+          bp.connect(gain);
+          gain.connect(c.destination);
+          src.start(now);
+        } catch (_) {}
+      }
+
+      function playCoverThud() {
+        if (!enabled) return;
+        const c = ensureCtx();
+        if (!c) return;
+        try {
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(115, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+
+          const gain = c.createGain();
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+
+          playPageFlip(0.14);
+        } catch (_) {}
+      }
+
+      return {
+        playPageFlip,
+        playCoverThud,
+        setEnabled(val) { enabled = !!val; },
+        isEnabled() { return enabled; }
+      };
+    })();
+
+    /* =========================================================================
+     * 2. PROCEDURAL BACKGROUND AMBIENT SOUNDSCAPE (Rain / Fireplace / Library)
+     * ========================================================================= */
+    const AmbientSoundscape = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let activeMode = 'off';
+      let volume = 0.45;
+      let activeNodes = [];
+      let timers = [];
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = volume;
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function createNoiseBuffer(c, seconds = 4, color = 'pink') {
+        const len = Math.floor(c.sampleRate * seconds);
+        const buf = c.createBuffer(2, len, c.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = buf.getChannelData(ch);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, brown = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            if (color === 'brown') {
+              brown = (brown + 0.02 * w) / 1.02;
+              d[i] = brown * 3.2;
+            } else {
+              b0 = 0.99886 * b0 + w * 0.0555179;
+              b1 = 0.99332 * b1 + w * 0.0750759;
+              b2 = 0.96900 * b2 + w * 0.1538520;
+              b3 = 0.86650 * b3 + w * 0.3104856;
+              b4 = 0.55000 * b4 + w * 0.5329522;
+              b5 = -0.7616 * b5 - w * 0.0168980;
+              d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.06;
+              b6 = w * 0.115926;
+            }
+          }
+        }
+        return buf;
+      }
+
+      function stopAll() {
+        timers.forEach((id) => clearTimeout(id));
+        timers = [];
+        activeNodes.forEach((n) => {
+          try { if (n.stop) n.stop(); } catch (_) {}
+          try { if (n.disconnect) n.disconnect(); } catch (_) {}
+        });
+        activeNodes = [];
+      }
+
+      function startRain(c) {
+        const src = c.createBufferSource();
+        src.buffer = createNoiseBuffer(c, 5, 'pink');
+        src.loop = true;
+
+        const lp = c.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 1850;
+
+        const hp = c.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 240;
+
+        const g = c.createGain();
+        g.gain.value = 0.55;
+
+        src.connect(hp);
+        hp.connect(lp);
+        lp.connect(g);
+        g.connect(masterGain);
+        src.start();
+        activeNodes.push(src, hp, lp, g);
+
+        function scheduleDrop() {
+          if (activeMode !== 'rain') return;
+          try {
+            const now = c.currentTime;
+            const osc = c.createOscillator();
+            osc.type = 'sine';
+            const f = 900 + Math.random() * 1400;
+            osc.frequency.setValueAtTime(f, now);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.45, now + 0.045);
+
+            const dg = c.createGain();
+            dg.gain.setValueAtTime(0.015 + Math.random() * 0.02, now);
+            dg.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+
+            osc.connect(dg);
+            dg.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + 0.055);
+          } catch (_) {}
+          timers.push(setTimeout(scheduleDrop, 120 + Math.random() * 480));
+        }
+        scheduleDrop();
+      }
+
+      function startFireplace(c) {
+        const src = c.createBufferSource();
+        src.buffer = createNoiseBuffer(c, 5, 'brown');
+        src.loop = true;
+
+        const lp = c.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 340;
+
+        const g = c.createGain();
+        g.gain.value = 0.65;
+
+        src.connect(lp);
+        lp.connect(g);
+        g.connect(masterGain);
+        src.start();
+        activeNodes.push(src, lp, g);
+
+        function scheduleCrackle() {
+          if (activeMode !== 'fire') return;
+          try {
+            const now = c.currentTime;
+            const len = Math.floor(c.sampleRate * 0.025);
+            const b = c.createBuffer(1, len, c.sampleRate);
+            const d = b.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
+            }
+            const pop = c.createBufferSource();
+            pop.buffer = b;
+
+            const bp = c.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 1800 + Math.random() * 2600;
+            bp.Q.value = 2.0;
+
+            const pg = c.createGain();
+            pg.gain.value = 0.14 + Math.random() * 0.22;
+
+            pop.connect(bp);
+            bp.connect(pg);
+            pg.connect(masterGain);
+            pop.start(now);
+          } catch (_) {}
+          timers.push(setTimeout(scheduleCrackle, 90 + Math.random() * 520));
+        }
+        scheduleCrackle();
+      }
+
+      function startLibrary(c) {
+        const src = c.createBufferSource();
+        src.buffer = createNoiseBuffer(c, 6, 'brown');
+        src.loop = true;
+
+        const lp = c.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 190;
+
+        const g = c.createGain();
+        g.gain.value = 0.34;
+
+        src.connect(lp);
+        lp.connect(g);
+        g.connect(masterGain);
+        src.start();
+        activeNodes.push(src, lp, g);
+
+        let tick = true;
+        function scheduleTick() {
+          if (activeMode !== 'library') return;
+          try {
+            const now = c.currentTime;
+            const osc = c.createOscillator();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(tick ? 720 : 580, now);
+            osc.frequency.exponentialRampToValueAtTime(160, now + 0.025);
+            tick = !tick;
+
+            const tg = c.createGain();
+            tg.gain.setValueAtTime(0.025, now);
+            tg.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
+
+            osc.connect(tg);
+            tg.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + 0.035);
+          } catch (_) {}
+          timers.push(setTimeout(scheduleTick, 1000));
+        }
+        scheduleTick();
+      }
+
+      return {
+        setMode(mode) {
+          stopAll();
+          activeMode = mode || 'off';
+          if (activeMode === 'off') return;
+          const c = ensureCtx();
+          if (!c) return;
+          if (activeMode === 'rain') startRain(c);
+          else if (activeMode === 'fire') startFireplace(c);
+          else if (activeMode === 'library') startLibrary(c);
+        },
+        setVolume(v) {
+          volume = Math.max(0, Math.min(1, v));
+          if (masterGain && ctx) {
+            masterGain.gain.setTargetAtTime(volume, ctx.currentTime, 0.05);
+          }
+        },
+        getMode() { return activeMode; }
+      };
+    })();
+
+    /* =========================================================================
+     * 3. PERSISTENT BOOKMARKS MANAGER (localStorage per book)
+     * ========================================================================= */
+    const BookmarkStore = (() => {
+      const STORAGE_KEY = 'booksim_bookmarks_v1';
+
+      function loadAll() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveAll(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (_) {}
+      }
+
+      return {
+        getForBook(bookId) {
+          const all = loadAll();
+          return Array.isArray(all[bookId]) ? all[bookId] : [];
+        },
+        has(bookId, stateIndex) {
+          return this.getForBook(bookId).some((b) => b.stateIndex === stateIndex);
+        },
+        toggle(bookId, stateIndex, label) {
+          const all = loadAll();
+          const list = Array.isArray(all[bookId]) ? all[bookId] : [];
+          const idx = list.findIndex((b) => b.stateIndex === stateIndex);
+          let added = false;
+          if (idx >= 0) {
+            list.splice(idx, 1);
+          } else {
+            list.push({ stateIndex, label, savedAt: Date.now() });
+            list.sort((a, b) => a.stateIndex - b.stateIndex);
+            added = true;
+          }
+          all[bookId] = list;
+          saveAll(all);
+          return added;
+        },
+        remove(bookId, stateIndex) {
+          const all = loadAll();
+          const list = Array.isArray(all[bookId]) ? all[bookId] : [];
+          all[bookId] = list.filter((b) => b.stateIndex !== stateIndex);
+          saveAll(all);
+        }
+      };
+    })();
+
+    /* =========================================================================
+     * 4. PROCEDURAL TEXTURE GENERATORS (Wood Desk, Spine, Cloth, Headband)
+     * ========================================================================= */
+    function createWoodDeskTextures() {
+      const w = 1024, h = 1024;
+      const diffCanvas = document.createElement('canvas');
+      diffCanvas.width = w;
+      diffCanvas.height = h;
+      const ctx = diffCanvas.getContext('2d');
+
+      const bumpCanvas = document.createElement('canvas');
+      bumpCanvas.width = w;
+      bumpCanvas.height = h;
+      const bctx = bumpCanvas.getContext('2d');
+
+      // Rich walnut base
+      ctx.fillStyle = '#3b2416';
+      ctx.fillRect(0, 0, w, h);
+      bctx.fillStyle = '#808080';
+      bctx.fillRect(0, 0, w, h);
+
+      // Horizontal wooden planks with natural color variation
+      const planks = 5;
+      const plankH = h / planks;
+      const tones = ['#462a1a', '#3c2416', '#4d2f1d', '#382114', '#432818'];
+
+      for (let p = 0; p < planks; p++) {
+        const y0 = p * plankH;
+        ctx.fillStyle = tones[p % tones.length];
+        ctx.fillRect(0, y0, w, plankH);
+
+        // Flowing wood grain streaks
+        for (let i = 0; i < 240; i++) {
+          const y = y0 + Math.random() * plankH;
+          const dark = Math.random() > 0.45;
+          ctx.strokeStyle = dark
+            ? `rgba(22, 11, 5, ${0.06 + Math.random() * 0.14})`
+            : `rgba(115, 74, 44, ${0.05 + Math.random() * 0.09})`;
+          ctx.lineWidth = 0.8 + Math.random() * 2.4;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          const wave = (Math.random() - 0.5) * 14;
+          ctx.bezierCurveTo(w * 0.33, y + wave, w * 0.66, y - wave * 0.8, w, y + wave * 0.3);
+          ctx.stroke();
+
+          bctx.strokeStyle = dark ? 'rgba(40,40,40,0.16)' : 'rgba(210,210,210,0.12)';
+          bctx.lineWidth = ctx.lineWidth;
+          bctx.beginPath();
+          bctx.moveTo(0, y);
+          bctx.bezierCurveTo(w * 0.33, y + wave, w * 0.66, y - wave * 0.8, w, y + wave * 0.3);
+          bctx.stroke();
+        }
+
+        // Occasional subtle wood knot
+        if (p === 1 || p === 3) {
+          const kx = 180 + p * 210;
+          const ky = y0 + plankH * 0.52;
+          for (let r = 28; r > 3; r -= 4) {
+            ctx.strokeStyle = `rgba(20, 10, 4, ${0.14 + (30 - r) * 0.008})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(kx, ky, r * 2.2, r * 0.62, 0.06, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        // Plank seam
+        ctx.fillStyle = 'rgba(12, 6, 2, 0.72)';
+        ctx.fillRect(0, y0, w, 2.5);
+        bctx.fillStyle = '#141414';
+        bctx.fillRect(0, y0, w, 3);
+      }
+
+      const map = new THREE.CanvasTexture(diffCanvas);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(2.2, 2.2);
+      map.anisotropy = 8;
+
+      const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+      bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+      bumpMap.repeat.set(2.2, 2.2);
+
+      return { map, bumpMap };
+    }
+
+    function createClothBumpTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, 256, 256);
+
+      for (let y = 0; y < 256; y += 3) {
+        ctx.fillStyle = y % 6 === 0 ? 'rgba(255,255,255,0.13)' : 'rgba(0,0,0,0.13)';
+        ctx.fillRect(0, y, 256, 1.5);
+      }
+      for (let x = 0; x < 256; x += 3) {
+        ctx.fillStyle = x % 6 === 0 ? 'rgba(255,255,255,0.11)' : 'rgba(0,0,0,0.11)';
+        ctx.fillRect(x, 0, 1.5, 256);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(6, 8);
+      return tex;
+    }
+
+    function createEndpaperTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 680;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#ebe1cf';
+      ctx.fillRect(0, 0, 512, 680);
+
+      // Fine linen paper weave & warm vintage vignette
+      for (let i = 0; i < 4500; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 680;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(130, 108, 82, 0.045)' : 'rgba(255, 252, 245, 0.06)';
+        ctx.fillRect(x, y, 2, 2);
+      }
+
+      // Subtle classical endpaper frame
+      ctx.strokeStyle = 'rgba(128, 102, 72, 0.22)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(26, 26, 460, 628);
+
+      const grad = ctx.createRadialGradient(256, 340, 120, 256, 340, 420);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(1, 'rgba(74, 52, 32, 0.14)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 680);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function createPageEdgeTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#efe8d8';
+      ctx.fillRect(0, 0, 256, 256);
+
+      for (let y = 0; y < 256; y += 2) {
+        const shade = 216 + Math.floor(Math.random() * 24);
+        ctx.fillStyle = `rgb(${shade}, ${shade - 8}, ${shade - 20})`;
+        ctx.fillRect(0, y, 256, 1.3);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createHeadbandTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#8b1e24';
+      ctx.fillRect(0, 0, 256, 64);
+
+      for (let x = -64; x < 320; x += 14) {
+        ctx.fillStyle = '#d4af5a';
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + 6, 0);
+        ctx.lineTo(x + 18, 64);
+        ctx.lineTo(x + 12, 64);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      for (let y = 0; y < 64; y += 4) {
+        ctx.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.14)';
+        ctx.fillRect(0, y, 256, 2);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function createSpineTexture(title = 'BookSIM') {
+      const w = 256, h = 1024;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+
+      const bg = ctx.createLinearGradient(0, 0, w, 0);
+      bg.addColorStop(0.0, '#141e26');
+      bg.addColorStop(0.14, '#1e2c36');
+      bg.addColorStop(0.5, '#243541');
+      bg.addColorStop(0.86, '#1e2c36');
+      bg.addColorStop(1.0, '#141e26');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      for (let i = 0; i < 6000; i++) {
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.05)';
+        ctx.fillRect(x, y, 2, 2);
+      }
+
+      // French-joint hinge crease lines near left & right edges
+      ctx.fillStyle = 'rgba(0,0,0,0.38)';
+      ctx.fillRect(10, 0, 6, h);
+      ctx.fillRect(w - 16, 0, 6, h);
+
+      // Raised binding hub positions & gold-foil fillets
+      const hubPositions = [0.16, 0.34, 0.66, 0.84];
+      hubPositions.forEach((v) => {
+        const y = v * h;
+        const grad = ctx.createLinearGradient(0, y - 18, 0, y + 18);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(0.28, 'rgba(0,0,0,0.34)');
+        grad.addColorStop(0.5, 'rgba(255,255,255,0.08)');
+        grad.addColorStop(0.72, 'rgba(0,0,0,0.34)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, y - 18, w, 36);
+
+        ctx.fillStyle = 'rgba(216, 179, 92, 0.85)';
+        ctx.fillRect(26, y - 12, w - 52, 2.5);
+        ctx.fillRect(26, y + 10, w - 52, 2.5);
+      });
+
+      // Decorative gold-foil top & bottom fillets
+      ctx.fillStyle = 'rgba(216, 179, 92, 0.72)';
+      ctx.fillRect(28, 38, w - 56, 3);
+      ctx.fillRect(28, h - 41, w - 56, 3);
+
+      // Gold-foil stamped title rotated along central spine panel
+      const cleanTitle = (title || 'BookSIM').replace(/\.pdf$/i, '').trim();
+      const shortTitle = cleanTitle.length > 26 ? cleanTitle.slice(0, 24) + '…' : cleanTitle;
+
+      ctx.save();
+      ctx.translate(w / 2, h * 0.5);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#e5c67b';
+      ctx.font = '700 26px "Playfair Display", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(shortTitle, 0, 0, h * 0.28);
+      ctx.restore();
+
+      // Subtle publisher colophon mark in the bottom panel
+      ctx.fillStyle = 'rgba(212, 175, 90, 0.68)';
+      ctx.font = '600 14px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('BOOKSIM', w / 2, h * 0.915);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createBackCoverTexture() {
+      const w = 768, h = 1024;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#1f2d38');
+      grad.addColorStop(0.55, '#17222b');
+      grad.addColorStop(1, '#111920');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      for (let i = 0; i < 9000; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.022)' : 'rgba(0,0,0,0.045)';
+        ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+      }
+
+      // Debossed gold border frame
+      ctx.strokeStyle = 'rgba(212, 175, 90, 0.42)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(46, 46, w - 92, h - 92);
+      ctx.strokeStyle = 'rgba(212, 175, 90, 0.18)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(60, 60, w - 120, h - 120);
+
+      // Subtle central colophon emblem
+      ctx.save();
+      ctx.translate(w / 2, h * 0.48);
+      ctx.strokeStyle = 'rgba(212, 175, 90, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 52, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-26, 0);
+      ctx.lineTo(0, -26);
+      ctx.lineTo(26, 0);
+      ctx.lineTo(0, 26);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      // Subtle footer edition mark
+      ctx.fillStyle = 'rgba(212, 175, 90, 0.45)';
+      ctx.font = '600 13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('BOOKSIM  HARDCOVER  EDITION', w / 2, h - 92);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    /* =========================================================================
+     * 5. BUILT-IN 10-PAGE ILLUSTRATED HARDCOVER DEMO BOOK
+     * ========================================================================= */
+    class DemoBookProvider {
+      constructor() {
+        this.id = 'demo_art_of_paper_and_light';
+        this.title = 'The Art of Paper & Light';
+        this.pageCount = 10;
+        this.aspectRatio = 0.72;
+        this.cache = new Map();
+      }
+
+      async getPageTexture(pageNum) {
+        if (this.cache.has(pageNum)) return this.cache.get(pageNum);
+        const canvas = this._renderPageCanvas(pageNum, 900, 1250);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.anisotropy = 8;
+        this.cache.set(pageNum, tex);
+        return tex;
+      }
+
+      async getThumbnailDataUrl(pageNum) {
+        const canvas = this._renderPageCanvas(pageNum, 180, 250);
+        return canvas.toDataURL('image/jpeg', 0.8);
+      }
+
+      _renderPageCanvas(pageNum, w, h) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        const scale = w / 900;
+        ctx.scale(scale, scale);
+
+        if (pageNum === 1) {
+          this._drawFrontCover(ctx, 900, 1250);
+        } else {
+          this._drawEditorialPage(ctx, 900, 1250, pageNum);
+        }
+        return c;
+      }
+
+      _drawFrontCover(ctx, w, h) {
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, '#1e2c38');
+        bg.addColorStop(0.55, '#16212a');
+        bg.addColorStop(1, '#0f171e');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle buckram texture noise
+        for (let i = 0; i < 7000; i++) {
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.05)';
+          ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+        }
+
+        // Gold foil border
+        ctx.strokeStyle = 'rgba(230, 199, 124, 0.72)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(54, 54, w - 108, h - 108);
+        ctx.strokeStyle = 'rgba(230, 199, 124, 0.30)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(72, 72, w - 144, h - 144);
+
+        // Geometric sunburst illustration
+        ctx.save();
+        ctx.translate(w / 2, 355);
+        for (let i = 0; i < 24; i++) {
+          ctx.rotate(Math.PI / 12);
+          ctx.strokeStyle = i % 2 === 0 ? 'rgba(230, 199, 124, 0.55)' : 'rgba(230, 199, 124, 0.22)';
+          ctx.lineWidth = i % 2 === 0 ? 2.2 : 1.2;
+          ctx.beginPath();
+          ctx.moveTo(0, 48);
+          ctx.lineTo(0, i % 2 === 0 ? 150 : 112);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#e6c77c';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 44, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(230, 199, 124, 0.22)';
+        ctx.fill();
+        ctx.restore();
+
+        // Title Typography
+        ctx.fillStyle = '#e6c77c';
+        ctx.textAlign = 'center';
+        ctx.font = '600 18px Inter, sans-serif';
+        ctx.fillText('BOOKSIM  EDITION', w / 2, 142);
+
+        ctx.font = '700 66px "Playfair Display", Georgia, serif';
+        ctx.fillText('The Art of', w / 2, 585);
+        ctx.fillText('Paper & Light', w / 2, 665);
+
+        ctx.fillStyle = 'rgba(230, 199, 124, 0.78)';
+        ctx.font = 'italic 24px "Playfair Display", Georgia, serif';
+        ctx.fillText('Experience books differently.', w / 2, 735);
+
+        ctx.fillStyle = 'rgba(230, 199, 124, 0.55)';
+        ctx.font = '500 17px Inter, sans-serif';
+        ctx.fillText('A TACTILE STUDY IN THREE DIMENSIONS', w / 2, 1085);
+      }
+
+      _drawEditorialPage(ctx, w, h, pageNum) {
+        // Warm cream paper
+        ctx.fillStyle = '#faf5ea';
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle paper grain
+        for (let i = 0; i < 3200; i++) {
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(130,108,82,0.03)' : 'rgba(255,255,255,0.05)';
+          ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+        }
+
+        // Subtle gutter shadow on inner edge
+        const isLeft = pageNum % 2 === 0;
+        const gGrad = isLeft
+          ? ctx.createLinearGradient(w - 75, 0, w, 0)
+          : ctx.createLinearGradient(0, 0, 75, 0);
+        gGrad.addColorStop(isLeft ? 0 : 1, 'rgba(60, 40, 20, 0)');
+        gGrad.addColorStop(isLeft ? 1 : 0, 'rgba(60, 40, 20, 0.11)');
+        ctx.fillStyle = gGrad;
+        ctx.fillRect(isLeft ? w - 75 : 0, 0, 75, h);
+
+        // Running header & folio
+        ctx.fillStyle = '#8c7a66';
+        ctx.font = '600 15px Inter, sans-serif';
+        ctx.textAlign = isLeft ? 'left' : 'right';
+        ctx.fillText('THE ART OF PAPER & LIGHT', isLeft ? 86 : w - 86, 86);
+
+        ctx.strokeStyle = 'rgba(140, 122, 102, 0.28)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(86, 104);
+        ctx.lineTo(w - 86, 104);
+        ctx.stroke();
+
+        const chapters = {
+          2: {
+            kicker: 'FOREWORD',
+            title: 'Why Physical Books Endure',
+            body: [
+              'Long before backlit screens, the codex perfected how human memory maps ideas in space. You remember not only what a passage said, but whether it rested near the upper-left corner of an early chapter or halfway through a sunlit afternoon.',
+              'BookSIM restores that spatial intuition to digital documents. Every PDF you drop onto this wooden table is bound immediately into a tactile hardcover volume—complete with curved gutter arches, paper-edge depth, and real-time shadow play.',
+              'Click or drag any page edge to peel it across the spine, press B to drape the silk ribbon bookmark, or switch desk atmospheres to suit your reading hour.'
+            ],
+            accent: '#b45309'
+          },
+          3: {
+            kicker: 'CHAPTER I',
+            title: 'The Geometry of the Gutter',
+            body: [
+              'An open hardcover never lies flat. Gravity pulls each leaf downward toward the wooden desk while sewn signatures tug it upward into a graceful convex arch along the spine.',
+              'Notice how warm lamp light glides across the curve of the sheet, deepening gently into the crease where left and right pages meet.'
+            ],
+            diagram: 'arch',
+            accent: '#9a3412'
+          },
+          4: {
+            kicker: 'CHAPTER II',
+            title: 'Conical Page-Curl Physics',
+            body: [
+              'When your fingers lift the outer corner of a sheet, paper does not hinge like a rigid door. It bends along a continuous conical surface whose radius tightens as the turn accelerates and relaxes softly as the page settles.',
+              'Try dragging slowly across the page from right to left—or flicking quickly on a phone—to feel the sheet respond smoothly to your hand.'
+            ],
+            accent: '#1e3a5f'
+          },
+          5: {
+            kicker: 'PLATE I',
+            title: 'Studies in Warm Lamp Light',
+            body: [
+              'Light shapes reading comfort more than typography alone. Switch between Warm Study, Sunlit Desk, and Midnight Lamp in the dock below to shift the angle, color temperature, and softness of the desk shadows.'
+            ],
+            diagram: 'sun',
+            accent: '#b45309'
+          },
+          6: {
+            kicker: 'CHAPTER III',
+            title: 'Raised Hubs & Silk Headbands',
+            body: [
+              'Fine-bound editions reinforce their spines with raised cords, French-joint hinges, and woven silk endbands tucked cleanly into the head and tail of the text block.',
+              'Rotate the camera with right-click drag (or two fingers on mobile) to inspect the flexing spine and gold-foil title stamping.'
+            ],
+            accent: '#7c2d12'
+          },
+          7: {
+            kicker: 'CHAPTER IV',
+            title: 'Soundscapes for Deep Focus',
+            body: [
+              'Reading is as acoustic as it is visual. The soft rustle of turning leaves, gentle rain tapping a windowpane, or the steady warmth of a study hearth can anchor your attention for hours.',
+              'Every sound in BookSIM is synthesized locally in your browser using the Web Audio API—completely private, offline-capable, and free.'
+            ],
+            diagram: 'waves',
+            accent: '#1d4ed8'
+          },
+          8: {
+            kicker: 'CHAPTER V',
+            title: 'The Crimson Silk Ribbon',
+            body: [
+              'A woven silk ribbon stays out of your way behind the head of the book until you need it. Press B—or tap the bookmark icon in the dock—to swing it smoothly onto the current spread.',
+              'Your bookmarks are stored locally per book in your browser, so every PDF you upload remembers its own saved places.'
+            ],
+            accent: '#9f1239'
+          },
+          9: {
+            kicker: 'CHAPTER VI',
+            title: 'Bring Your Own PDFs',
+            body: [
+              'Drag and drop any PDF file directly onto the reading desk, or click Upload PDF in the floating dock. Your document is rendered 100% locally in your browser and never leaves your device.',
+              'Page 1 is automatically bound onto the front hardcover, and the spine updates with your document title in gold foil.'
+            ],
+            diagram: 'grid',
+            accent: '#0f766e'
+          },
+          10: {
+            kicker: 'COLOPHON',
+            title: 'BookSIM Hardcover Edition',
+            body: [
+              'Set in Playfair Display and Inter. Bound procedurally in Three.js with real-time conical page deformation, articulated hardcover spine, and tactile Web Audio synthesis.',
+              'Turn one more page to close the back hardcover onto the wooden desk.'
+            ],
+            accent: '#78350f'
+          }
+        };
+
+        const data = chapters[pageNum] || chapters[10];
+
+        // Kicker
+        ctx.fillStyle = data.accent;
+        ctx.font = '700 17px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(data.kicker, 86, 175);
+
+        // Title
+        ctx.fillStyle = '#1f1914';
+        ctx.font = '700 48px "Playfair Display", Georgia, serif';
+        this._wrapText(ctx, data.title, 86, 238, w - 172, 58);
+
+        // Body paragraphs
+        ctx.fillStyle = '#382f27';
+        ctx.font = '400 25px Georgia, serif';
+        let y = 375;
+        data.body.forEach((para) => {
+          y = this._wrapText(ctx, para, 86, y, w - 172, 40) + 28;
+        });
+
+        // Optional editorial diagram
+        if (data.diagram) {
+          this._drawDiagram(ctx, data.diagram, 86, Math.max(y + 10, 740), w - 172, 310, data.accent);
+        }
+
+        // Page number footer
+        ctx.fillStyle = '#786858';
+        ctx.font = '500 18px "Playfair Display", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`—  ${pageNum}  —`, w / 2, h - 68);
+      }
+
+      _drawDiagram(ctx, type, x, y, w, h, accent) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(130, 104, 72, 0.07)';
+        ctx.strokeStyle = 'rgba(130, 104, 72, 0.25)';
+        ctx.lineWidth = 2;
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeRect(x, y, w, h);
+
+        const cx = x + w / 2;
+        const cy = y + h / 2;
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 3;
+
+        if (type === 'arch') {
+          ctx.beginPath();
+          ctx.moveTo(x + 60, cy + 50);
+          ctx.quadraticCurveTo(cx - 110, cy - 85, cx, cy + 35);
+          ctx.quadraticCurveTo(cx + 110, cy - 85, x + w - 60, cy + 50);
+          ctx.stroke();
+        } else if (type === 'sun') {
+          ctx.beginPath();
+          ctx.arc(cx, cy, 56, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a) * 72, cy + Math.sin(a) * 72);
+            ctx.lineTo(cx + Math.cos(a) * 105, cy + Math.sin(a) * 105);
+            ctx.stroke();
+          }
+        } else if (type === 'waves') {
+          for (let k = -1; k <= 1; k++) {
+            ctx.beginPath();
+            for (let px = 0; px <= w - 120; px += 8) {
+              const py = cy + k * 36 + Math.sin(px * 0.04 + k) * 20;
+              if (px === 0) ctx.moveTo(x + 60 + px, py);
+              else ctx.lineTo(x + 60 + px, py);
+            }
+            ctx.stroke();
+          }
+        } else if (type === 'grid') {
+          const cols = 4, rows = 2;
+          const cw = (w - 140) / cols;
+          const ch = (h - 90) / rows;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              ctx.strokeRect(x + 70 + c * cw + 8, y + 45 + r * ch + 8, cw - 16, ch - 16);
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      _wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+        const words = text.split(' ');
+        let line = '';
+        for (let n = 0; n < words.length; n++) {
+          const testLine = line + words[n] + ' ';
+          if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+            ctx.fillText(line.trim(), x, y);
+            line = words[n] + ' ';
+            y += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        ctx.fillText(line.trim(), x, y);
+        return y + lineHeight;
+      }
+
+      dispose() {
+        this.cache.forEach((tex) => tex.dispose());
+        this.cache.clear();
+      }
+    }
+
+    /* =========================================================================
+     * 6. LOCAL PDF.JS BOOK PROVIDER (Sliding-Window Texture Cache)
+     * ========================================================================= */
+    class PdfBookProvider {
+      constructor(pdfDoc, fileName) {
+        this.pdfDoc = pdfDoc;
+        this.title = fileName.replace(/\.pdf$/i, '');
+        this.pageCount = pdfDoc.numPages;
+        this.id = `pdf_${this.title}_${this.pageCount}`;
+        this.aspectRatio = 0.72;
+        this.cache = new Map();
+        this.pending = new Map();
+        this.maxCache = 18;
+      }
+
+      async init() {
+        const firstPage = await this.pdfDoc.getPage(1);
+        const vp = firstPage.getViewport({ scale: 1 });
+        if (vp.width && vp.height) {
+          this.aspectRatio = Math.max(0.55, Math.min(1.25, vp.width / vp.height));
+        }
+      }
+
+      async getPageTexture(pageNum) {
+        if (pageNum < 1 || pageNum > this.pageCount) return null;
+        if (this.cache.has(pageNum)) {
+          const tex = this.cache.get(pageNum);
+          this.cache.delete(pageNum);
+          this.cache.set(pageNum, tex);
+          return tex;
+        }
+        if (this.pending.has(pageNum)) return this.pending.get(pageNum);
+
+        const job = (async () => {
+          const page = await this.pdfDoc.getPage(pageNum);
+          const baseVp = page.getViewport({ scale: 1 });
+          const targetWidth = 1024;
+          const scale = Math.min(2.2, Math.max(1.1, targetWidth / baseVp.width));
+          const vp = page.getViewport({ scale });
+
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.floor(vp.width);
+          canvas.height = Math.floor(vp.height);
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fbf8f1';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+          const tex = new THREE.CanvasTexture(canvas);
+          tex.anisotropy = 8;
+
+          if (this.cache.size >= this.maxCache) {
+            const oldestKey = this.cache.keys().next().value;
+            const oldestTex = this.cache.get(oldestKey);
+            if (oldestTex) oldestTex.dispose();
+            this.cache.delete(oldestKey);
+          }
+          this.cache.set(pageNum, tex);
+          this.pending.delete(pageNum);
+          return tex;
+        })();
+
+        this.pending.set(pageNum, job);
+        return job;
+      }
+
+      async getThumbnailDataUrl(pageNum) {
+        const page = await this.pdfDoc.getPage(pageNum);
+        const baseVp = page.getViewport({ scale: 1 });
+        const scale = 160 / baseVp.width;
+        const vp = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(vp.width);
+        canvas.height = Math.floor(vp.height);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fbf8f1';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        return canvas.toDataURL('image/jpeg', 0.78);
+      }
+
+      dispose() {
+        this.cache.forEach((tex) => tex.dispose());
+        this.cache.clear();
+        this.pending.clear();
+      }
+    }
+
+    /* =========================================================================
+     * 7. TACTILE 3D BOOK & WOODEN READING TABLE ENGINE (Three.js)
+     * ========================================================================= */
+    class TactileBookEngine {
+      constructor(container) {
+        this.container = container;
+        this.provider = null;
+
+        // Book dimensions (updated per PDF aspect ratio)
+        this.pageHeight = 4.6;
+        this.pageWidth = 3.32;
+        this.boardThickness = 0.085;
+        this.boardOverhang = 0.14;
+        this.blockThickness = 0.34;
+        this.gutterArch = 0.18;
+
+        // State machine:
+        // state = 0 => Closed on front cover (Page 1 on cover)
+        // state = 1..maxState-1 => Open spreads
+        // state = maxState => Closed on back hardcover
+        this.state = 0;
+        this.maxState = 6;
+
+        // Turn animation state (spring physics with momentum)
+        this.isTurning = false;
+        this.turnDir = 1; // +1 forward, -1 backward
+        this.turnProgress = 0; // 0 -> 1
+        this.turnVelocity = 0;
+        this.turnTarget = 0;
+        this.turnType = 'page'; // 'front-cover' | 'page' | 'back-cover'
+        this.isDraggingTurn = false;
+        this.dragStartX = 0;
+        this.dragVel = 0;
+        this.lastDragProgress = 0;
+        this.lastDragTime = 0;
+
+        // Intuitive hover corner-peel & subtle living motion state
+        this.hoverPeelRight = 0;
+        this.hoverPeelLeft = 0;
+        this.hoverPeelRightTarget = 0;
+        this.hoverPeelLeftTarget = 0;
+        this.hoverCoverLift = 0;
+        this.hoverCoverLiftTarget = 0;
+        this.parallaxX = 0;
+        this.parallaxY = 0;
+        this.parallaxTargetX = 0;
+        this.parallaxTargetY = 0;
+        this.idleTime = 0;
+
+        // Bookmarked silk ribbon animation state (0 = out of book on desk, 1 = inside book on page)
+        this.isCurrentSpreadBookmarked = false;
+        this.ribbonProgress = 0;
+        this.ribbonVelocity = 0;
+        this.ribbonTime = 0;
+
+        // Camera & Orbit state
+        this.cameraPresets = [
+          { name: 'Reading', polar: 0.44, azim: 0.0, distMul: 1.0 },
+          { name: 'Top-Down', polar: 0.08, azim: 0.0, distMul: 0.96 },
+          { name: 'Desk 3/4', polar: 0.78, azim: -0.46, distMul: 1.06 },
+          { name: 'Free Orbit', polar: 0.56, azim: 0.25, distMul: 1.04 }
+        ];
+        this.cameraPresetIndex = 0;
+        this.camPolar = 0.44;
+        this.camAzim = 0.0;
+        this.camTargetPolar = 0.44;
+        this.camTargetAzim = 0.0;
+        this.zoomFactor = 1.0;
+        this.targetZoomFactor = 1.0;
+        this.camLookTarget = new THREE.Vector3(0, 0.2, 0);
+        this.camCurrentLook = new THREE.Vector3(0, 0.2, 0);
+        this.bookShiftX = 0;
+        this.bookTargetShiftX = 0;
+
+        // Lighting atmospheres (smoothly interpolated in 3D + synchronized to Liquid Glass CSS)
+        this.themes = [
+          {
+            id: 'warm',
+            name: 'Warm Study',
+            icon: '🕯️',
+            bg: 0x16100c,
+            fog: 0x16100c,
+            ambColor: 0xffe4c4,
+            ambInt: 0.52,
+            keyColor: 0xffd29d,
+            keyInt: 1.25,
+            keyPos: [5.5, 9.2, 5.2],
+            fillColor: 0x9bb8d4,
+            fillInt: 0.28,
+            rimColor: 0xffb366,
+            rimInt: 0.35,
+            dustColor: 0xffdfa8,
+            dustOpacity: 0.34
+          },
+          {
+            id: 'sunlit',
+            name: 'Sunlit Desk',
+            icon: '☀️',
+            bg: 0x261f1a,
+            fog: 0x261f1a,
+            ambColor: 0xfff8ee,
+            ambInt: 0.78,
+            keyColor: 0xfff6e5,
+            keyInt: 1.32,
+            keyPos: [-4.5, 11.0, 5.5],
+            fillColor: 0xdbeafe,
+            fillInt: 0.42,
+            rimColor: 0xfff0d4,
+            rimInt: 0.25,
+            dustColor: 0xfff6e0,
+            dustOpacity: 0.28
+          },
+          {
+            id: 'midnight',
+            name: 'Midnight Lamp',
+            icon: '🌙',
+            bg: 0x09090d,
+            fog: 0x09090d,
+            ambColor: 0x6b7fa3,
+            ambInt: 0.32,
+            keyColor: 0xffb45c,
+            keyInt: 1.38,
+            keyPos: [3.6, 7.6, 4.2],
+            fillColor: 0x3b4d70,
+            fillInt: 0.22,
+            rimColor: 0xff9b42,
+            rimInt: 0.45,
+            dustColor: 0xffc680,
+            dustOpacity: 0.42
+          }
+        ];
+        this.themeIndex = 0;
+        this._themeTarget = {
+          bg: new THREE.Color(0x16100c),
+          fog: new THREE.Color(0x16100c),
+          ambColor: new THREE.Color(0xffe4c4),
+          keyColor: new THREE.Color(0xffd29d),
+          fillColor: new THREE.Color(0x9bb8d4),
+          rimColor: new THREE.Color(0xffb366),
+          dustColor: new THREE.Color(0xffdfa8),
+          keyPos: new THREE.Vector3(5.5, 9.2, 5.2),
+          ambInt: 0.52,
+          keyInt: 1.25,
+          fillInt: 0.28,
+          rimInt: 0.35,
+          dustOpacity: 0.34
+        };
+
+        this.onStateChange = null;
+        this.onFirstInteraction = null;
+        this._interacted = false;
+
+        this._initScene();
+        this._initDesk();
+        this._initDustMotes();
+        this._initBookMaterials();
+        this._initBookGroup();
+        this._initPointerEvents();
+        this.applyTheme(0, true);
+        this.resize();
+      }
+
+      _initScene() {
+        this.scene = new THREE.Scene();
+        this.scene.background = new THREE.Color(0x16100c);
+        this.scene.fog = new THREE.FogExp2(0x16100c, 0.022);
+
+        this.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+        this.camera.position.set(0, 8.5, 5.5);
+
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 1.06;
+        this.container.appendChild(this.renderer.domElement);
+
+        // Lights
+        this.ambientLight = new THREE.AmbientLight(0xffe4c4, 0.52);
+        this.scene.add(this.ambientLight);
+
+        this.keyLight = new THREE.DirectionalLight(0xffd29d, 1.25);
+        this.keyLight.position.set(5.5, 9.2, 5.2);
+        this.keyLight.castShadow = true;
+        this.keyLight.shadow.mapSize.width = 2048;
+        this.keyLight.shadow.mapSize.height = 2048;
+        this.keyLight.shadow.camera.near = 2;
+        this.keyLight.shadow.camera.far = 26;
+        this.keyLight.shadow.camera.left = -8;
+        this.keyLight.shadow.camera.right = 8;
+        this.keyLight.shadow.camera.top = 8;
+        this.keyLight.shadow.camera.bottom = -8;
+        this.keyLight.shadow.bias = -0.0005;
+        this.scene.add(this.keyLight);
+
+        this.fillLight = new THREE.DirectionalLight(0x9bb8d4, 0.28);
+        this.fillLight.position.set(-6, 5, -3);
+        this.scene.add(this.fillLight);
+
+        this.rimLight = new THREE.DirectionalLight(0xffb366, 0.35);
+        this.rimLight.position.set(0, 4.5, -7.5);
+        this.scene.add(this.rimLight);
+
+        this.raycaster = new THREE.Raycaster();
+        this.pointerNdc = new THREE.Vector2();
+      }
+
+      _initDesk() {
+        const wood = createWoodDeskTextures();
+        const deskMat = new THREE.MeshStandardMaterial({
+          map: wood.map,
+          bumpMap: wood.bumpMap,
+          bumpScale: 0.025,
+          roughness: 0.72,
+          metalness: 0.04
+        });
+        const deskGeo = new THREE.PlaneGeometry(46, 36);
+        this.deskMesh = new THREE.Mesh(deskGeo, deskMat);
+        this.deskMesh.rotation.x = -Math.PI / 2;
+        this.deskMesh.position.y = 0;
+        this.deskMesh.receiveShadow = true;
+        this.scene.add(this.deskMesh);
+      }
+
+      _initDustMotes() {
+        const count = 56;
+        const positions = new Float32Array(count * 3);
+        this._dustSeeds = [];
+        for (let i = 0; i < count; i++) {
+          const x = (Math.random() - 0.5) * 14;
+          const y = 0.65 + Math.random() * 5.2;
+          const z = (Math.random() - 0.5) * 10;
+          positions[i * 3] = x;
+          positions[i * 3 + 1] = y;
+          positions[i * 3 + 2] = z;
+          this._dustSeeds.push({
+            bx: x, by: y, bz: z,
+            speed: 0.22 + Math.random() * 0.42,
+            phase: Math.random() * Math.PI * 2,
+            amp: 0.14 + Math.random() * 0.28
+          });
+        }
+
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        const ctx = c.getContext('2d');
+        const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, 'rgba(255,255,255,0.95)');
+        g.addColorStop(0.4, 'rgba(255,245,220,0.42)');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 64, 64);
+
+        const tex = new THREE.CanvasTexture(c);
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+        this.dustMat = new THREE.PointsMaterial({
+          map: tex,
+          color: 0xffdfa8,
+          size: 0.085,
+          transparent: true,
+          opacity: 0.34,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+
+        this.dustPoints = new THREE.Points(geo, this.dustMat);
+        this.scene.add(this.dustPoints);
+      }
+
+      _initBookMaterials() {
+        this.clothBump = createClothBumpTexture();
+        this.endpaperTex = createEndpaperTexture();
+        this.pageEdgeTex = createPageEdgeTexture();
+        this.headbandTex = createHeadbandTexture();
+        this.spineTex = createSpineTexture('BookSIM');
+        this.backCoverTex = createBackCoverTexture();
+
+        this.boardEdgeMat = new THREE.MeshStandardMaterial({
+          color: 0x1b2833,
+          bumpMap: this.clothBump,
+          bumpScale: 0.014,
+          roughness: 0.76,
+          metalness: 0.05
+        });
+
+        this.frontCoverFaceMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          bumpMap: this.clothBump,
+          bumpScale: 0.01,
+          roughness: 0.64,
+          metalness: 0.06
+        });
+
+        this.backCoverFaceMat = new THREE.MeshStandardMaterial({
+          map: this.backCoverTex,
+          bumpMap: this.clothBump,
+          bumpScale: 0.012,
+          roughness: 0.72,
+          metalness: 0.08
+        });
+
+        this.endpaperMat = new THREE.MeshStandardMaterial({
+          map: this.endpaperTex,
+          roughness: 0.9,
+          metalness: 0.0
+        });
+
+        this.pageEdgeMat = new THREE.MeshStandardMaterial({
+          map: this.pageEdgeTex,
+          roughness: 0.92,
+          metalness: 0.0
+        });
+
+        this.spineMat = new THREE.MeshStandardMaterial({
+          map: this.spineTex,
+          bumpMap: this.clothBump,
+          bumpScale: 0.015,
+          roughness: 0.65,
+          metalness: 0.12,
+          side: THREE.DoubleSide
+        });
+
+        this.headbandMat = new THREE.MeshStandardMaterial({
+          map: this.headbandTex,
+          roughness: 0.55,
+          metalness: 0.18,
+          side: THREE.DoubleSide
+        });
+
+        this.gutterLiningMat = new THREE.MeshStandardMaterial({
+          color: 0x1a1512,
+          roughness: 0.92,
+          side: THREE.DoubleSide
+        });
+
+        this.leftPageMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          map: this.endpaperTex,
+          roughness: 0.88,
+          metalness: 0.0
+        });
+
+        this.rightPageMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          map: this.endpaperTex,
+          roughness: 0.88,
+          metalness: 0.0
+        });
+
+        this.turnFrontMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          map: this.endpaperTex,
+          roughness: 0.86,
+          metalness: 0.0,
+          side: THREE.FrontSide
+        });
+
+        this.turnBackMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          map: this.endpaperTex,
+          roughness: 0.86,
+          metalness: 0.0,
+          side: THREE.BackSide
+        });
+
+        this.ribbonMat = new THREE.MeshStandardMaterial({
+          color: 0x9b1b26,
+          emissive: 0x240408,
+          emissiveIntensity: 0.2,
+          roughness: 0.36,
+          metalness: 0.14,
+          side: THREE.DoubleSide
+        });
+      }
+
+      _initBookGroup() {
+        this.bookRoot = new THREE.Group();
+        this.scene.add(this.bookRoot);
+
+        this.frontCoverPivot = new THREE.Group();
+        this.backCoverPivot = new THREE.Group();
+        this.bookRoot.add(this.frontCoverPivot);
+        this.bookRoot.add(this.backCoverPivot);
+
+        this._rebuildBookGeometry();
+      }
+
+      _rebuildBookGeometry() {
+        // Clear previous book children cleanly
+        while (this.frontCoverPivot.children.length) {
+          const m = this.frontCoverPivot.children.pop();
+          if (m.geometry) m.geometry.dispose();
+        }
+        while (this.backCoverPivot.children.length) {
+          const m = this.backCoverPivot.children.pop();
+          if (m.geometry) m.geometry.dispose();
+        }
+        [
+          'leftBlockMesh', 'rightBlockMesh', 'leftPageMesh', 'rightPageMesh',
+          'turnFrontMesh', 'turnBackMesh', 'spineMesh', 'headbandMesh',
+          'tailbandMesh', 'gutterMesh', 'ribbonMesh'
+        ].forEach((k) => {
+          if (this[k]) {
+            this.bookRoot.remove(this[k]);
+            if (this[k].geometry) this[k].geometry.dispose();
+            this[k] = null;
+          }
+        });
+
+        const pw = this.pageWidth;
+        const ph = this.pageHeight;
+        const bt = this.boardThickness;
+        const ov = this.boardOverhang;
+        const cw = pw + ov;
+        const ch = ph + ov * 2;
+
+        // 1. FRONT HARDCOVER BOARD (pivots around spine edge at x = 0)
+        // Box faces order: +x, -x, +y (top/outer cover), -y (inside endpaper), +z, -z
+        const frontGeo = new THREE.BoxGeometry(cw, bt, ch);
+        const frontMats = [
+          this.boardEdgeMat,
+          this.boardEdgeMat,
+          this.frontCoverFaceMat,
+          this.endpaperMat,
+          this.boardEdgeMat,
+          this.boardEdgeMat
+        ];
+        this.frontCoverMesh = new THREE.Mesh(frontGeo, frontMats);
+        this.frontCoverMesh.position.set(cw / 2, bt / 2, 0);
+        this.frontCoverMesh.castShadow = true;
+        this.frontCoverMesh.receiveShadow = true;
+        this.frontCoverPivot.add(this.frontCoverMesh);
+
+        // 2. BACK HARDCOVER BOARD (pivots around spine edge at x = 0)
+        // +y is inside back endpaper when open, -y is outer back hardcover face (visible on top when rotated Math.PI)
+        const backGeo = new THREE.BoxGeometry(cw, bt, ch);
+        const backMats = [
+          this.boardEdgeMat,
+          this.boardEdgeMat,
+          this.endpaperMat,
+          this.backCoverFaceMat,
+          this.boardEdgeMat,
+          this.boardEdgeMat
+        ];
+        this.backCoverMesh = new THREE.Mesh(backGeo, backMats);
+        this.backCoverMesh.position.set(cw / 2, bt / 2, 0);
+        this.backCoverMesh.castShadow = true;
+        this.backCoverMesh.receiveShadow = true;
+        this.backCoverPivot.add(this.backCoverMesh);
+
+        // 3. LEFT & RIGHT 3D PAPER-EDGE BLOCKS
+        const blockGeo = new THREE.BoxGeometry(pw, 1, ph);
+        const blockMats = [
+          this.pageEdgeMat,
+          this.pageEdgeMat,
+          this.pageEdgeMat,
+          this.pageEdgeMat,
+          this.pageEdgeMat,
+          this.pageEdgeMat
+        ];
+        this.leftBlockMesh = new THREE.Mesh(blockGeo, blockMats);
+        this.leftBlockMesh.castShadow = true;
+        this.leftBlockMesh.receiveShadow = true;
+        this.bookRoot.add(this.leftBlockMesh);
+
+        this.rightBlockMesh = new THREE.Mesh(blockGeo, blockMats);
+        this.rightBlockMesh.castShadow = true;
+        this.rightBlockMesh.receiveShadow = true;
+        this.bookRoot.add(this.rightBlockMesh);
+
+        // 4. CURVED RESTING PAGES (Left & Right)
+        const leftPageGeo = this._createCurvedRestingGeometry(pw, ph, 'left');
+        this.leftBasePos = Float32Array.from(leftPageGeo.attributes.position.array);
+        this.leftPageMesh = new THREE.Mesh(leftPageGeo, this.leftPageMat);
+        this.leftPageMesh.receiveShadow = true;
+        this.leftPageMesh.castShadow = false;
+        this.bookRoot.add(this.leftPageMesh);
+
+        const rightPageGeo = this._createCurvedRestingGeometry(pw, ph, 'right');
+        this.rightBasePos = Float32Array.from(rightPageGeo.attributes.position.array);
+        this.rightPageMesh = new THREE.Mesh(rightPageGeo, this.rightPageMat);
+        this.rightPageMesh.receiveShadow = true;
+        this.rightPageMesh.castShadow = false;
+        this.bookRoot.add(this.rightPageMesh);
+
+        // 5. HIGH-RES CONICAL TURNING SHEET (Front & Back faces sharing deformed geometry)
+        const turnGeo = new THREE.PlaneGeometry(pw, ph, 48, 32);
+        turnGeo.rotateX(-Math.PI / 2);
+        turnGeo.translate(pw / 2, 0, 0);
+        this.turnBasePos = Float32Array.from(turnGeo.attributes.position.array);
+
+        this.turnFrontMesh = new THREE.Mesh(turnGeo, this.turnFrontMat);
+        this.turnFrontMesh.castShadow = true;
+        this.turnFrontMesh.receiveShadow = true;
+        this.turnFrontMesh.visible = false;
+        this.bookRoot.add(this.turnFrontMesh);
+
+        // Separate UV-mirrored geometry for the underside of the turning page
+        const turnBackGeo = turnGeo.clone();
+        const uv = turnBackGeo.attributes.uv;
+        for (let i = 0; i < uv.count; i++) {
+          uv.setX(i, 1 - uv.getX(i));
+        }
+        uv.needsUpdate = true;
+
+        this.turnBackMesh = new THREE.Mesh(turnBackGeo, this.turnBackMat);
+        this.turnBackMesh.castShadow = false;
+        this.turnBackMesh.receiveShadow = true;
+        this.turnBackMesh.visible = false;
+        this.bookRoot.add(this.turnBackMesh);
+
+        // 6. ARTICULATED FLEXING SPINE + WOVEN SILK HEADBANDS + GUTTER LINING
+        const spineGeo = new THREE.PlaneGeometry(1, ch, 18, 44);
+        this.spineMesh = new THREE.Mesh(spineGeo, this.spineMat);
+        this.spineMesh.castShadow = true;
+        this.spineMesh.receiveShadow = true;
+        this.bookRoot.add(this.spineMesh);
+
+        const hbGeo = new THREE.PlaneGeometry(1, 0.14, 16, 4);
+        this.headbandMesh = new THREE.Mesh(hbGeo, this.headbandMat);
+        this.tailbandMesh = new THREE.Mesh(hbGeo.clone(), this.headbandMat);
+        this.bookRoot.add(this.headbandMesh);
+        this.bookRoot.add(this.tailbandMesh);
+
+        const gutterGeo = new THREE.PlaneGeometry(0.45, ph + 0.04, 4, 2);
+        gutterGeo.rotateX(-Math.PI / 2);
+        this.gutterMesh = new THREE.Mesh(gutterGeo, this.gutterLiningMat);
+        this.gutterMesh.position.y = bt + 0.015;
+        this.bookRoot.add(this.gutterMesh);
+
+        // 7. ANIMATED SWALLOWTAIL SILK RIBBON BOOKMARK
+        const ribbonGeo = this._createSilkRibbonGeometry(44);
+        this.ribbonMesh = new THREE.Mesh(ribbonGeo, this.ribbonMat);
+        this.ribbonMesh.castShadow = true;
+        this.ribbonMesh.receiveShadow = true;
+        this.bookRoot.add(this.ribbonMesh);
+
+        this._syncBookLayout();
+      }
+
+      _createCurvedRestingGeometry(w, h, side) {
+        const geo = new THREE.PlaneGeometry(w, h, 36, 12);
+        geo.rotateX(-Math.PI / 2);
+        if (side === 'right') {
+          geo.translate(w / 2, 0, 0);
+        } else {
+          geo.translate(-w / 2, 0, 0);
+        }
+
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const rawU = side === 'right' ? x / w : -x / w;
+          const u = Math.max(0, Math.min(1, rawU));
+          // Natural convex book-gutter arch rising out of spine and settling toward outer edge
+          const arch = Math.sin(Math.pow(u, 0.72) * Math.PI) * this.gutterArch;
+          pos.setY(i, arch);
+        }
+        pos.needsUpdate = true;
+        geo.computeVertexNormals();
+        geo.computeBoundingSphere();
+        return geo;
+      }
+
+      _applyHoverPeelToRestingPage(mesh, baseArr, side, amount) {
+        if (!mesh || !baseArr) return;
+        const pos = mesh.geometry.attributes.position;
+        const pw = this.pageWidth;
+        const ph = this.pageHeight;
+
+        for (let i = 0; i < pos.count; i++) {
+          const bx = baseArr[i * 3];
+          const by = baseArr[i * 3 + 1];
+          const bz = baseArr[i * 3 + 2];
+
+          if (amount <= 0.0005) {
+            pos.setXYZ(i, bx, by, bz);
+            continue;
+          }
+
+          const rawU = side === 'right' ? bx / pw : -bx / pw;
+          const u = Math.max(0, Math.min(1, rawU));
+          const v = Math.max(0, Math.min(1, (bz / ph) + 0.5)); // 0 top -> 1 bottom
+
+          // Subtle diagonal corner peel localized toward the bottom-outer corner
+          const cornerWeight = Math.pow(u, 2.2) * (0.35 + 0.65 * Math.pow(v, 1.35));
+          const lift = cornerWeight * amount * 0.28;
+          const tuckX = cornerWeight * amount * 0.11 * (side === 'right' ? -1 : 1);
+          const tuckZ = cornerWeight * amount * 0.045 * -1;
+
+          pos.setXYZ(i, bx + tuckX, by + lift, bz + tuckZ);
+        }
+        pos.needsUpdate = true;
+        mesh.geometry.computeVertexNormals();
+      }
+
+      _createSilkRibbonGeometry(segL = 44) {
+        const geo = new THREE.BufferGeometry();
+        const verts = new Float32Array((segL + 1) * 3 * 3);
+        const uvs = new Float32Array((segL + 1) * 3 * 2);
+        const indices = [];
+
+        for (let i = 0; i <= segL; i++) {
+          const v = i / segL;
+          for (let j = 0; j < 3; j++) {
+            const idx = i * 3 + j;
+            uvs[idx * 2] = j * 0.5;
+            uvs[idx * 2 + 1] = v;
+          }
+          if (i < segL) {
+            const a = i * 3;
+            const b = (i + 1) * 3;
+            indices.push(a, b, a + 1, a + 1, b, b + 1);
+            indices.push(a + 1, b + 1, a + 2, a + 2, b + 1, b + 2);
+          }
+        }
+        geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+        geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+        geo.setIndex(indices);
+        geo.userData.segL = segL;
+        return geo;
+      }
+
+      _updateSpineGeometry(openFactor, closedSide) {
+        // openFactor: 0 = closed, 1 = open flat
+        // closedSide: 'front' (state 0, spine wraps left) or 'back' (state maxState, spine wraps right)
+        const geo = this.spineMesh.geometry;
+        const pos = geo.attributes.position;
+        const segX = 18;
+        const segY = 44;
+        const ch = this.pageHeight + this.boardOverhang * 2;
+        const totalThick = this.blockThickness + this.boardThickness * 2;
+        const radius = totalThick * 0.5;
+        const midY = radius;
+
+        const hubCenters = [0.16, 0.34, 0.66, 0.84];
+        const sideSign = closedSide === 'back' ? 1 : -1;
+
+        for (let iy = 0; iy <= segY; iy++) {
+          const v = iy / segY;
+          const z = (v - 0.5) * ch;
+
+          // Sculpted raised binding hubs
+          let hubLift = 0;
+          for (let h = 0; h < hubCenters.length; h++) {
+            const d = (v - hubCenters[h]) / 0.015;
+            hubLift += Math.exp(-d * d) * 0.032;
+          }
+
+          for (let ix = 0; ix <= segX; ix++) {
+            const u = ix / segX;
+            const idx = iy * (segX + 1) + ix;
+
+            // French-joint hinge crease near edges
+            const edgeDist = Math.min(u, 1 - u);
+            const crease = edgeDist < 0.12 ? -Math.sin((edgeDist / 0.12) * Math.PI) * 0.018 : 0;
+
+            // Closed rounded arc
+            const theta = (u - 0.5) * Math.PI;
+            const r = radius + hubLift + crease;
+            const clX = sideSign * Math.cos(theta) * r;
+            const clY = midY + Math.sin(theta) * r;
+
+            // Open gently flattened underside under the gutter
+            const flatW = totalThick * 1.18;
+            const opX = (u - 0.5) * flatW;
+            const opY = Math.max(0.008, 0.03 - Math.cos((u - 0.5) * Math.PI) * 0.02 - hubLift * 0.45);
+
+            const x = THREE.MathUtils.lerp(clX, opX, openFactor);
+            const y = THREE.MathUtils.lerp(clY, opY, openFactor);
+            pos.setXYZ(idx, x, y, z);
+          }
+        }
+        pos.needsUpdate = true;
+        geo.computeVertexNormals();
+        geo.computeBoundingSphere();
+
+        this._updateHeadbands(openFactor, closedSide, radius, midY, totalThick);
+      }
+
+      _updateHeadbands(openFactor, closedSide, radius, midY, totalThick) {
+        const ph = this.pageHeight;
+        const sideSign = closedSide === 'back' ? 1 : -1;
+        const flatW = totalThick * 0.96;
+
+        const updateBand = (mesh, zSign) => {
+          const geo = mesh.geometry;
+          const pos = geo.attributes.position;
+          const segX = 16;
+          const segY = 4;
+
+          for (let iy = 0; iy <= segY; iy++) {
+            const v = iy / segY;
+            const z = zSign * (ph * 0.5 - 0.01 + v * 0.065);
+            for (let ix = 0; ix <= segX; ix++) {
+              const u = ix / segX;
+              const idx = iy * (segX + 1) + ix;
+
+              const theta = (u - 0.5) * Math.PI * 0.86;
+              const r = radius * 0.84;
+              const clX = sideSign * Math.cos(theta) * r;
+              const clY = midY + Math.sin(theta) * r;
+
+              const opX = (0.5 - u) * flatW;
+              const opY = this.boardThickness + 0.025 + Math.sin(u * Math.PI) * 0.045;
+
+              const x = THREE.MathUtils.lerp(clX, opX, openFactor);
+              const y = THREE.MathUtils.lerp(clY, opY, openFactor);
+              pos.setXYZ(idx, x, y, z);
+            }
+          }
+          pos.needsUpdate = true;
+          geo.computeVertexNormals();
+          geo.computeBoundingSphere();
+        };
+
+        updateBand(this.headbandMesh, -1);
+        updateBand(this.tailbandMesh, 1);
+      }
+
+      _updateRibbonGeometry(openFactor, rightBlockH) {
+        const geo = this.ribbonMesh.geometry;
+        const pos = geo.attributes.position;
+        const segL = geo.userData.segL || 44;
+        const ph = this.pageHeight;
+        const pw = this.pageWidth;
+        const bt = this.boardThickness;
+
+        // Smooth ease for ribbon transition (0 = out of book on wooden desk behind top edge; 1 = inside book on curved page)
+        const p = Math.max(0, Math.min(1, this.ribbonProgress));
+        const inEase = p * p * (3 - 2 * p);
+        const airArc = Math.sin(p * Math.PI); // overhead silk sweep during transition
+
+        const ribbonHalfW = 0.088;
+        const anchorZ = -ph * 0.5 + 0.02;
+        const anchorY = bt + (openFactor > 0.2 ? 0.06 : this.blockThickness * 0.55);
+
+        for (let i = 0; i <= segL; i++) {
+          const t = i / segL;
+
+          // PATH A (OUT OF BOOK): Exits over top headband onto the wooden desk behind the top edge
+          const outLen = ph * 0.44;
+          const outZ = anchorZ - t * outLen;
+          const outX = Math.sin(t * Math.PI * 1.35) * 0.28 + t * 0.22;
+          const outDrop = Math.min(1, t / 0.24);
+          const outY = THREE.MathUtils.lerp(anchorY + 0.04, 0.012, outDrop * outDrop);
+
+          // PATH B (IN BOOK): Sweeps forward from top headband across the right curved page & peeks out at bottom
+          const inZ = anchorZ + t * (ph + 0.56);
+          const pageCurveX = openFactor > 0.25
+            ? Math.sin(Math.min(1, t) * Math.PI * 0.92) * (pw * 0.26) + 0.14
+            : 0.08 + t * 0.16;
+          const inX = pageCurveX + Math.sin(t * Math.PI * 2.2) * 0.03;
+
+          let inY;
+          if (t < 0.88) {
+            if (openFactor > 0.25) {
+              const u = Math.max(0, Math.min(1, inX / pw));
+              const arch = Math.sin(Math.pow(u, 0.72) * Math.PI) * this.gutterArch;
+              inY = bt + rightBlockH + arch + 0.018;
+            } else {
+              inY = bt + this.blockThickness * 0.52;
+            }
+          } else {
+            // Drapes gracefully off the bottom edge onto the wooden desk
+            const tailT = (t - 0.88) / 0.12;
+            const startY = openFactor > 0.25 ? (bt + rightBlockH + 0.06) : (bt + this.blockThickness * 0.45);
+            inY = THREE.MathUtils.lerp(startY, 0.012, tailT * tailT);
+          }
+
+          // Blend between Out and In with an airy overhead silk arc & gentle flutter wave
+          const wave = Math.sin(t * 7.5 - this.ribbonTime * 7.0) * 0.065 * airArc * t;
+          const idleSway = Math.sin(this.idleTime * 1.45 - t * 3.1) * 0.014 * Math.pow(t, 1.8) * (1 - airArc);
+          const cx = THREE.MathUtils.lerp(outX, inX, inEase) + wave * 0.7 + idleSway;
+          const cz = THREE.MathUtils.lerp(outZ, inZ, inEase);
+          const cy = THREE.MathUtils.lerp(outY, inY, inEase) + airArc * Math.sin(t * Math.PI) * 1.15 + Math.abs(wave) * 0.35;
+
+          // Classic swallowtail V-notch at the very tip (i === segL)
+          const tipNotch = i === segL ? 0.14 : 0;
+
+          // Left, center, right vertices across ribbon width
+          const idx = i * 3;
+          pos.setXYZ(idx + 0, cx - ribbonHalfW, cy + 0.002, cz);
+          pos.setXYZ(idx + 1, cx, cy + 0.004, cz - tipNotch * (inEase > 0.5 ? 1 : -1));
+          pos.setXYZ(idx + 2, cx + ribbonHalfW, cy + 0.002, cz);
+        }
+
+        pos.needsUpdate = true;
+        geo.computeVertexNormals();
+        geo.computeBoundingSphere();
+
+        // Subtle crimson satin glow when active
+        this.ribbonMat.emissiveIntensity = 0.15 + inEase * 0.22;
+      }
+
+      _deformTurningSheet(progress, dir, baseY) {
+        const pw = this.pageWidth;
+        const ph = this.pageHeight;
+        // Effective angle from 0 (right) to PI (left)
+        const rawT = dir === 1 ? progress : 1 - progress;
+        const t = Math.max(0, Math.min(1, rawT));
+        // Subtle C2-smooth angular progression
+        const theta = t * Math.PI;
+        const curlIntensity = Math.sin(t * Math.PI);
+        const velFlex = Math.max(-0.22, Math.min(0.22, this.turnVelocity * 0.045)) * curlIntensity;
+
+        const frontPos = this.turnFrontMesh.geometry.attributes.position;
+        const backPos = this.turnBackMesh.geometry.attributes.position;
+        const base = this.turnBasePos;
+
+        for (let i = 0; i < frontPos.count; i++) {
+          const bx = base[i * 3];
+          const bz = base[i * 3 + 2];
+          const u = Math.max(0, Math.min(1, bx / pw)); // 0 at spine -> 1 at outer edge
+          const v = Math.max(0, Math.min(1, (bz / ph) + 0.5)); // 0 top -> 1 bottom
+
+          // Conical phase lag: bottom outer corner lifts fluidly ahead of top edge + dynamic air resistance flex
+          const conical = Math.pow(u, 1.15) * (0.36 + velFlex) * curlIntensity * (0.82 + 0.34 * v);
+          const localTheta = Math.max(0, Math.min(Math.PI, theta - conical * (dir === 1 ? 1 : -1)));
+
+          // Continuous transition from resting gutter arch into mid-air curl and back into opposite gutter arch
+          const restArch = Math.sin(Math.pow(u, 0.72) * Math.PI) * this.gutterArch;
+          const airLift = Math.sin(u * Math.PI) * curlIntensity * 0.44;
+          const lift = restArch * (1 - curlIntensity * 0.55) + airLift;
+
+          const x = Math.cos(localTheta) * bx;
+          const y = baseY + Math.sin(localTheta) * bx + lift * (0.45 + 0.55 * Math.abs(Math.cos(localTheta * 0.5))) + 0.015;
+          const z = bz - Math.sin(u * Math.PI) * curlIntensity * 0.068 * (v - 0.5);
+
+          frontPos.setXYZ(i, x, y, z);
+          backPos.setXYZ(i, x, y - 0.002, z);
+        }
+
+        frontPos.needsUpdate = true;
+        backPos.needsUpdate = true;
+        this.turnFrontMesh.geometry.computeVertexNormals();
+        this.turnBackMesh.geometry.computeVertexNormals();
+      }
+
+      async loadProvider(provider) {
+        if (this.provider && this.provider !== provider) {
+          this.provider.dispose();
+        }
+        this.provider = provider;
+        this.pageWidth = this.pageHeight * provider.aspectRatio;
+
+        // Compute max states:
+        // state 0 = closed front cover (Page 1 on front board)
+        // state 1..innerSpreads = open spreads (Pages 2..N)
+        // state maxState = closed back cover
+        const innerPages = Math.max(1, provider.pageCount - 1);
+        const innerSpreads = Math.ceil((innerPages + 1) / 2);
+        this.maxState = innerSpreads + 1;
+        this.state = 0;
+        this.isTurning = false;
+        this.turnProgress = 0;
+
+        // Update gold-foil spine title
+        if (this.spineTex) this.spineTex.dispose();
+        this.spineTex = createSpineTexture(provider.title);
+        this.spineMat.map = this.spineTex;
+        this.spineMat.needsUpdate = true;
+
+        this._rebuildBookGeometry();
+
+        // Bind Page 1 directly onto the front hardcover
+        const coverTex = await provider.getPageTexture(1);
+        this.frontCoverFaceMat.map = coverTex;
+        this.frontCoverFaceMat.needsUpdate = true;
+
+        await this._refreshVisiblePages();
+        this._syncBookLayout();
+        this._notifyState();
+      }
+
+      getSpreadPages(stateIdx) {
+        // Returns { left: pageNum|null, right: pageNum|null } for an open spread state (1 .. maxState-1)
+        if (!this.provider || stateIdx <= 0 || stateIdx >= this.maxState) {
+          return { left: null, right: null };
+        }
+        // State 1 shows: [Inside Front Endpaper (null) | Page 2]
+        // State 2 shows: [Page 3 | Page 4] ...
+        const leftNum = stateIdx === 1 ? null : (stateIdx * 2 - 1);
+        const rightNum = stateIdx * 2;
+        return {
+          left: leftNum && leftNum <= this.provider.pageCount ? leftNum : null,
+          right: rightNum && rightNum <= this.provider.pageCount ? rightNum : null
+        };
+      }
+
+      async _refreshVisiblePages() {
+        if (!this.provider) return;
+        const { left, right } = this.getSpreadPages(this.state);
+
+        if (left) {
+          const tL = await this.provider.getPageTexture(left);
+          this.leftPageMat.map = tL;
+        } else {
+          this.leftPageMat.map = this.endpaperTex;
+        }
+        this.leftPageMat.needsUpdate = true;
+
+        if (right) {
+          const tR = await this.provider.getPageTexture(right);
+          this.rightPageMat.map = tR;
+        } else {
+          this.rightPageMat.map = this.endpaperTex;
+        }
+        this.rightPageMat.needsUpdate = true;
+
+        // Prefetch adjacent spreads silently
+        const next = this.getSpreadPages(this.state + 1);
+        if (next.left) this.provider.getPageTexture(next.left).catch(() => {});
+        if (next.right) this.provider.getPageTexture(next.right).catch(() => {});
+      }
+
+      _syncBookLayout() {
+        const pw = this.pageWidth;
+        const bt = this.boardThickness;
+        const totalBlock = this.blockThickness;
+
+        // Determine continuous openFactor (0 = closed, 1 = open) & cover angles
+        let frontAngle = 0; // 0 = closed on top of right stack; Math.PI = open flat to left
+        let backAngle = 0;  // 0 = flat on desk under right stack; Math.PI = closed on top of left stack
+        let openFactor = 1;
+        let closedSide = 'front';
+        let progressRatio = 0.5;
+
+        if (this.state === 0 && !this.isTurning) {
+          frontAngle = 0;
+          backAngle = 0;
+          openFactor = 0;
+          closedSide = 'front';
+          progressRatio = 0;
+        } else if (this.state === this.maxState && !this.isTurning) {
+          frontAngle = Math.PI;
+          backAngle = Math.PI;
+          openFactor = 0;
+          closedSide = 'back';
+          progressRatio = 1;
+        } else if (this.isTurning && this.turnType === 'front-cover') {
+          const t = this.turnDir === 1 ? this.turnProgress : 1 - this.turnProgress;
+          const ease = t * t * (3 - 2 * t);
+          frontAngle = ease * Math.PI;
+          backAngle = 0;
+          openFactor = ease;
+          closedSide = 'front';
+          progressRatio = 0.04 * ease;
+        } else if (this.isTurning && this.turnType === 'back-cover') {
+          const t = this.turnDir === 1 ? this.turnProgress : 1 - this.turnProgress;
+          const ease = t * t * (3 - 2 * t);
+          frontAngle = Math.PI;
+          backAngle = ease * Math.PI;
+          openFactor = 1 - ease;
+          closedSide = 'back';
+          progressRatio = 1 - 0.04 * (1 - ease);
+        } else {
+          frontAngle = Math.PI;
+          backAngle = 0;
+          openFactor = 1;
+          const denom = Math.max(1, this.maxState - 1);
+          progressRatio = Math.max(0.05, Math.min(0.95, this.state / denom));
+        }
+
+        // Front hardcover pivot lifts smoothly from top of block (when closed) down to desk level (when open)
+        const frontClosedT = 1 - frontAngle / Math.PI;
+        const coverHoverAngle = (this.state === 0 && !this.isTurning) ? this.hoverCoverLift * 0.055 : 0;
+        this.frontCoverPivot.position.set(0, bt + totalBlock * frontClosedT, 0);
+        this.frontCoverPivot.rotation.z = frontAngle + coverHoverAngle;
+
+        // Back hardcover pivot lifts smoothly to sit flush ON TOP of the page block when closing at the end
+        const backClosedT = backAngle / Math.PI;
+        const backHoverAngle = (this.state === this.maxState && !this.isTurning) ? -this.hoverCoverLift * 0.055 : 0;
+        this.backCoverPivot.position.set(0, (bt * 2 + totalBlock) * backClosedT, 0);
+        this.backCoverPivot.rotation.z = backAngle + backHoverAngle;
+        const leftH = Math.max(0.012, totalBlock * progressRatio);
+        const rightH = Math.max(0.012, totalBlock * (1 - progressRatio));
+
+        const showLeftBlock = this.state > 0 || (this.isTurning && this.turnType !== 'front-cover');
+        const showRightBlock = this.state < this.maxState || (this.isTurning && this.turnType !== 'back-cover');
+
+        this.leftBlockMesh.visible = showLeftBlock && leftH > 0.015;
+        this.leftBlockMesh.scale.set(1, leftH, 1);
+        this.leftBlockMesh.position.set(-pw / 2, bt + leftH / 2, 0);
+
+        this.rightBlockMesh.visible = showRightBlock && rightH > 0.015;
+        this.rightBlockMesh.scale.set(1, rightH, 1);
+        this.rightBlockMesh.position.set(pw / 2, bt + rightH / 2, 0);
+
+        // Resting curved pages visibility
+        const isClosedFront = this.state === 0 && !this.isTurning;
+        const isClosedBack = this.state === this.maxState && !this.isTurning;
+        const showOpenPages = !isClosedFront && !isClosedBack;
+
+        this.leftPageMesh.visible = showOpenPages && openFactor > 0.15;
+        this.leftPageMesh.position.set(0, bt + leftH + 0.004, 0);
+
+        this.rightPageMesh.visible = showOpenPages && openFactor > 0.15;
+        this.rightPageMesh.position.set(0, bt + rightH + 0.004, 0);
+
+        this.gutterMesh.visible = openFactor > 0.35;
+
+        // Center the book visually on the desk:
+        // Closed front sits right of x=0 -> shift left by -pw/2
+        // Closed back sits left of x=0 -> shift right by +pw/2
+        // Open spread spans [-pw, +pw] -> shift 0
+        if (closedSide === 'front') {
+          this.bookTargetShiftX = -(1 - openFactor) * (pw * 0.5);
+        } else {
+          this.bookTargetShiftX = (1 - openFactor) * (pw * 0.5);
+        }
+
+        // Update articulated spine, headbands, and silk ribbon
+        this._updateSpineGeometry(openFactor, closedSide);
+        this._updateRibbonGeometry(openFactor, rightH);
+
+        // Deform active turning page if flipping an inner sheet
+        if (this.isTurning && this.turnType === 'page') {
+          const baseY = bt + Math.max(leftH, rightH) + 0.008;
+          this._deformTurningSheet(this.turnProgress, this.turnDir, baseY);
+        }
+      }
+
+      async startTurn(dir, interactive = false) {
+        if (this.isTurning || !this.provider) return false;
+        const targetState = this.state + dir;
+        if (targetState < 0 || targetState > this.maxState) return false;
+
+        this._markInteracted();
+        this.isTurning = true;
+        this.turnDir = dir;
+        this.turnProgress = 0;
+        this.turnTarget = interactive ? 0 : 1;
+        this.hoverPeelRightTarget = 0;
+        this.hoverPeelLeftTarget = 0;
+        this.hoverCoverLiftTarget = 0;
+
+        if ((this.state === 0 && dir === 1) || (this.state === 1 && dir === -1)) {
+          this.turnType = 'front-cover';
+          this.turnVelocity = interactive ? 0 : 1.15;
+          if (dir === 1) {
+            // Prepare spread 1 pages before opening front cover
+            const sp = this.getSpreadPages(1);
+            this.leftPageMat.map = this.endpaperTex;
+            this.leftPageMat.needsUpdate = true;
+            this.rightPageMat.map = sp.right ? await this.provider.getPageTexture(sp.right) : this.endpaperTex;
+            this.rightPageMat.needsUpdate = true;
+          }
+          if (!interactive) TactileAudio.playCoverThud();
+        } else if ((this.state === this.maxState - 1 && dir === 1) || (this.state === this.maxState && dir === -1)) {
+          this.turnType = 'back-cover';
+          this.turnVelocity = interactive ? 0 : 1.15;
+          if (dir === -1) {
+            const sp = this.getSpreadPages(this.maxState - 1);
+            this.leftPageMat.map = sp.left ? await this.provider.getPageTexture(sp.left) : this.endpaperTex;
+            this.leftPageMat.needsUpdate = true;
+            this.rightPageMat.map = sp.right ? await this.provider.getPageTexture(sp.right) : this.endpaperTex;
+            this.rightPageMat.needsUpdate = true;
+          }
+          if (!interactive) TactileAudio.playCoverThud();
+        } else {
+          this.turnType = 'page';
+          this.turnVelocity = interactive ? 0 : 1.55;
+          const curSp = this.getSpreadPages(this.state);
+          const nxtSp = this.getSpreadPages(targetState);
+
+          if (dir === 1) {
+            // Forward turn: right page lifts, revealing next right page underneath; underside shows next left page
+            this.turnFrontMat.map = curSp.right ? await this.provider.getPageTexture(curSp.right) : this.endpaperTex;
+            this.turnBackMat.map = nxtSp.left ? await this.provider.getPageTexture(nxtSp.left) : this.endpaperTex;
+            this.rightPageMat.map = nxtSp.right ? await this.provider.getPageTexture(nxtSp.right) : this.endpaperTex;
+            this.rightPageMat.needsUpdate = true;
+          } else {
+            // Backward turn: left page lifts, revealing prev left page underneath; top shows prev right page
+            this.turnFrontMat.map = nxtSp.right ? await this.provider.getPageTexture(nxtSp.right) : this.endpaperTex;
+            this.turnBackMat.map = curSp.left ? await this.provider.getPageTexture(curSp.left) : this.endpaperTex;
+            this.leftPageMat.map = nxtSp.left ? await this.provider.getPageTexture(nxtSp.left) : this.endpaperTex;
+            this.leftPageMat.needsUpdate = true;
+          }
+          this.turnFrontMat.needsUpdate = true;
+          this.turnBackMat.needsUpdate = true;
+          this.turnFrontMesh.visible = true;
+          this.turnBackMesh.visible = true;
+
+          if (!interactive) TactileAudio.playPageFlip();
+        }
+
+        this._syncBookLayout();
+        return true;
+      }
+
+      async _finishTurn(completed) {
+        const prevState = this.state;
+        if (completed) {
+          this.state = Math.max(0, Math.min(this.maxState, this.state + this.turnDir));
+        }
+        this.isTurning = false;
+        this.isDraggingTurn = false;
+        this.turnProgress = 0;
+        this.turnFrontMesh.visible = false;
+        this.turnBackMesh.visible = false;
+
+        await this._refreshVisiblePages();
+        this._syncBookLayout();
+        if (prevState !== this.state || completed) {
+          this._notifyState();
+        }
+      }
+
+      async jumpToState(targetState) {
+        if (!this.provider) return;
+        const clamped = Math.max(0, Math.min(this.maxState, targetState));
+        if (clamped === this.state && !this.isTurning) return;
+        this._markInteracted();
+        this.isTurning = false;
+        this.turnFrontMesh.visible = false;
+        this.turnBackMesh.visible = false;
+        this.state = clamped;
+        TactileAudio.playPageFlip(0.2);
+        await this._refreshVisiblePages();
+        this._syncBookLayout();
+        this._notifyState();
+      }
+
+      async jumpToPage(pageNum) {
+        if (pageNum <= 1) return this.jumpToState(0);
+        const st = Math.ceil(pageNum / 2);
+        return this.jumpToState(st);
+      }
+
+      setBookmarkedVisual(isBookmarked) {
+        this.isCurrentSpreadBookmarked = !!isBookmarked;
+      }
+
+      cycleCameraPreset() {
+        this.cameraPresetIndex = (this.cameraPresetIndex + 1) % this.cameraPresets.length;
+        const p = this.cameraPresets[this.cameraPresetIndex];
+        this.camTargetPolar = p.polar;
+        this.camTargetAzim = p.azim;
+        this.targetZoomFactor = 1.0;
+        return p.name;
+      }
+
+      adjustZoom(delta) {
+        this.targetZoomFactor = Math.max(0.58, Math.min(1.55, this.targetZoomFactor + delta));
+      }
+
+      cycleTheme() {
+        this.themeIndex = (this.themeIndex + 1) % this.themes.length;
+        this.applyTheme(this.themeIndex, false);
+        return this.themes[this.themeIndex];
+      }
+
+      applyTheme(idx, instant = false) {
+        const t = this.themes[idx];
+        this._themeTarget.bg.setHex(t.bg);
+        this._themeTarget.fog.setHex(t.fog);
+        this._themeTarget.ambColor.setHex(t.ambColor);
+        this._themeTarget.keyColor.setHex(t.keyColor);
+        this._themeTarget.fillColor.setHex(t.fillColor);
+        this._themeTarget.rimColor.setHex(t.rimColor);
+        this._themeTarget.dustColor.setHex(t.dustColor);
+        this._themeTarget.keyPos.set(...t.keyPos);
+        this._themeTarget.ambInt = t.ambInt;
+        this._themeTarget.keyInt = t.keyInt;
+        this._themeTarget.fillInt = t.fillInt;
+        this._themeTarget.rimInt = t.rimInt;
+        this._themeTarget.dustOpacity = t.dustOpacity;
+
+        if (instant) {
+          this.scene.background.copy(this._themeTarget.bg);
+          this.scene.fog.color.copy(this._themeTarget.fog);
+          this.ambientLight.color.copy(this._themeTarget.ambColor);
+          this.ambientLight.intensity = t.ambInt;
+          this.keyLight.color.copy(this._themeTarget.keyColor);
+          this.keyLight.intensity = t.keyInt;
+          this.keyLight.position.copy(this._themeTarget.keyPos);
+          this.fillLight.color.copy(this._themeTarget.fillColor);
+          this.fillLight.intensity = t.fillInt;
+          this.rimLight.color.copy(this._themeTarget.rimColor);
+          this.rimLight.intensity = t.rimInt;
+          if (this.dustMat) {
+            this.dustMat.color.copy(this._themeTarget.dustColor);
+            this.dustMat.opacity = t.dustOpacity;
+          }
+        }
+      }
+
+      _markInteracted() {
+        if (!this._interacted) {
+          this._interacted = true;
+          if (this.onFirstInteraction) this.onFirstInteraction();
+        }
+      }
+
+      _notifyState() {
+        if (this.onStateChange) this.onStateChange();
+      }
+
+      _computeResponsiveDistance() {
+        const w = this.container.clientWidth || window.innerWidth;
+        const h = this.container.clientHeight || window.innerHeight;
+        const aspect = w / Math.max(1, h);
+        const isClosed = this.state === 0 || this.state === this.maxState;
+
+        const targetW = isClosed ? this.pageWidth * 1.38 : this.pageWidth * 2.28;
+        const targetH = this.pageHeight * 1.38;
+
+        const vFov = THREE.MathUtils.degToRad(this.camera.fov);
+        const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+
+        const distV = (targetH / 2) / Math.tan(vFov / 2);
+        const distH = (targetW / 2) / Math.tan(hFov / 2);
+
+        const preset = this.cameraPresets[this.cameraPresetIndex];
+        const mobilePad = aspect < 0.85 ? 1.12 : (h < 500 ? 1.08 : 1.04);
+        return Math.max(distV, distH) * preset.distMul * mobilePad * this.zoomFactor;
+      }
+
+      resize() {
+        const w = this.container.clientWidth || window.innerWidth;
+        const h = this.container.clientHeight || window.innerHeight;
+        this.camera.aspect = w / Math.max(1, h);
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(w, h);
+      }
+
+      _initPointerEvents() {
+        const el = this.renderer.domElement;
+        let isOrbiting = false;
+        let lastX = 0, lastY = 0;
+        let downX = 0, downY = 0, downTime = 0;
+        let lastTapTime = 0;
+
+        // Multi-touch state (pinch-to-zoom & two-finger orbit)
+        const activeTouches = new Map();
+        let prevPinchDist = 0;
+        let prevMidX = 0, prevMidY = 0;
+
+        el.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        el.addEventListener('pointerdown', (e) => {
+          this._markInteracted();
+          el.setPointerCapture(e.pointerId);
+          activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          if (activeTouches.size === 2) {
+            // Two-finger gesture: cancel any turn drag & enter pinch/orbit
+            if (this.isDraggingTurn) {
+              this.isDraggingTurn = false;
+              this.turnTarget = 0;
+            }
+            const pts = Array.from(activeTouches.values());
+            prevPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+            prevMidX = (pts[0].x + pts[1].x) * 0.5;
+            prevMidY = (pts[0].y + pts[1].y) * 0.5;
+            return;
+          }
+
+          downX = lastX = e.clientX;
+          downY = lastY = e.clientY;
+          downTime = performance.now();
+
+          const freeOrbitMode = this.cameraPresets[this.cameraPresetIndex].name === 'Free Orbit';
+          if (e.button === 2 || e.shiftKey || freeOrbitMode) {
+            isOrbiting = true;
+            return;
+          }
+
+          // Determine side of screen for potential interactive page drag
+          const rect = el.getBoundingClientRect();
+          const normX = (e.clientX - rect.left) / rect.width;
+          this.dragStartX = e.clientX;
+
+          if (!this.isTurning) {
+            if (this.state === 0) {
+              // Closed on front cover: dragging left opens
+              this.pendingDragDir = 1;
+            } else if (this.state === this.maxState) {
+              // Closed on back cover: dragging right reopens
+              this.pendingDragDir = -1;
+            } else {
+              this.pendingDragDir = normX >= 0.5 ? 1 : -1;
+            }
+          }
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (activeTouches.has(e.pointerId)) {
+            activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          }
+
+          if (activeTouches.size === 2) {
+            const pts = Array.from(activeTouches.values());
+            const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+            const midX = (pts[0].x + pts[1].x) * 0.5;
+            const midY = (pts[0].y + pts[1].y) * 0.5;
+
+            if (prevPinchDist > 10) {
+              const scaleRatio = prevPinchDist / Math.max(10, dist);
+              this.targetZoomFactor = Math.max(0.58, Math.min(1.55, this.targetZoomFactor * scaleRatio));
+            }
+            this.camTargetAzim -= (midX - prevMidX) * 0.005;
+            this.camTargetPolar = Math.max(0.06, Math.min(1.22, this.camTargetPolar - (midY - prevMidY) * 0.005));
+
+            prevPinchDist = dist;
+            prevMidX = midX;
+            prevMidY = midY;
+            return;
+          }
+
+          if (isOrbiting) {
+            const dx = e.clientX - lastX;
+            const dy = e.clientY - lastY;
+            this.camTargetAzim -= dx * 0.0065;
+            this.camTargetPolar = Math.max(0.06, Math.min(1.22, this.camTargetPolar - dy * 0.0065));
+            lastX = e.clientX;
+            lastY = e.clientY;
+            return;
+          }
+
+          if (activeTouches.size === 1 && this.pendingDragDir) {
+            const dx = e.clientX - downX;
+            if (!this.isDraggingTurn && Math.abs(dx) > 14) {
+              const dragDir = dx < 0 ? 1 : -1;
+              this.isDraggingTurn = true;
+              this.dragVel = 0;
+              this.lastDragProgress = 0;
+              this.lastDragTime = performance.now();
+              this.startTurn(dragDir, true);
+            }
+            if (this.isDraggingTurn && this.isTurning) {
+              const now = performance.now();
+              const span = Math.max(140, Math.min(340, el.clientWidth * 0.45));
+              const raw = this.turnDir === 1 ? -(e.clientX - downX) / span : (e.clientX - downX) / span;
+              const nextProg = Math.max(0.01, Math.min(0.99, raw));
+              const stepDt = Math.max(0.008, (now - this.lastDragTime) / 1000);
+              const instVel = (nextProg - this.lastDragProgress) / stepDt;
+              this.dragVel = this.dragVel * 0.65 + instVel * 0.35;
+              this.lastDragProgress = nextProg;
+              this.lastDragTime = now;
+              this.turnProgress = nextProg;
+              this.turnVelocity = this.dragVel;
+              this._syncBookLayout();
+            }
+            return;
+          }
+
+          // Subtle cursor parallax & intuitive corner-peel hover affordance on desktop pointers
+          if (e.pointerType !== 'touch' && activeTouches.size === 0 && !isOrbiting) {
+            const rect = el.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
+            const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
+            this.parallaxTargetX = (nx - 0.5) * 0.065;
+            this.parallaxTargetY = (ny - 0.5) * 0.045;
+
+            if (!this.isTurning) {
+              if (this.state === 0 || this.state === this.maxState) {
+                const overCenter = nx > 0.28 && nx < 0.72 && ny > 0.14 && ny < 0.86;
+                this.hoverCoverLiftTarget = overCenter ? 1 : 0;
+                this.hoverPeelRightTarget = 0;
+                this.hoverPeelLeftTarget = 0;
+              } else {
+                this.hoverCoverLiftTarget = 0;
+                const inVert = ny > 0.16 && ny < 0.86;
+                this.hoverPeelRightTarget = (inVert && nx > 0.62 && nx < 0.90) ? 1 : 0;
+                this.hoverPeelLeftTarget = (inVert && nx < 0.38 && nx > 0.10) ? 1 : 0;
+              }
+            }
+          }
+        });
+
+        el.addEventListener('pointerleave', () => {
+          this.parallaxTargetX = 0;
+          this.parallaxTargetY = 0;
+          this.hoverPeelRightTarget = 0;
+          this.hoverPeelLeftTarget = 0;
+          this.hoverCoverLiftTarget = 0;
+        });
+
+        const endPointer = (e) => {
+          activeTouches.delete(e.pointerId);
+          if (activeTouches.size < 2) prevPinchDist = 0;
+
+          if (isOrbiting) {
+            isOrbiting = false;
+            return;
+          }
+
+          const dt = performance.now() - downTime;
+          const dx = e.clientX - downX;
+          const dy = e.clientY - downY;
+
+          if (this.isDraggingTurn && this.isTurning) {
+            const velocity = Math.abs(dx) / Math.max(1, dt);
+            const shouldComplete = this.turnProgress > 0.32 || velocity > 0.48 || this.dragVel > 0.9;
+            this.turnTarget = shouldComplete ? 1 : 0;
+            this.turnVelocity = Math.max(-4.5, Math.min(4.5, this.dragVel));
+            if (shouldComplete) {
+              if (this.turnType === 'page') TactileAudio.playPageFlip();
+              else TactileAudio.playCoverThud();
+            }
+            this.isDraggingTurn = false;
+            this.pendingDragDir = 0;
+            return;
+          }
+
+          this.pendingDragDir = 0;
+
+          // Tap / Click handling
+          if (dt < 320 && Math.hypot(dx, dy) < 12) {
+            const now = performance.now();
+            // Double-tap on touch toggles reading zoom
+            if (e.pointerType === 'touch' && now - lastTapTime < 300) {
+              this.targetZoomFactor = this.targetZoomFactor < 0.85 ? 1.0 : 0.72;
+              lastTapTime = 0;
+              return;
+            }
+            lastTapTime = now;
+
+            const rect = el.getBoundingClientRect();
+            const normX = (e.clientX - rect.left) / rect.width;
+
+            if (this.state === 0) {
+              this.startTurn(1, false);
+            } else if (this.state === this.maxState) {
+              this.startTurn(-1, false);
+            } else if (normX >= 0.5) {
+              this.startTurn(1, false);
+            } else {
+              this.startTurn(-1, false);
+            }
+          }
+        };
+
+        el.addEventListener('pointerup', endPointer);
+        el.addEventListener('pointercancel', endPointer);
+
+        // Mouse wheel zoom
+        el.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          this.adjustZoom(e.deltaY > 0 ? 0.08 : -0.08);
+        }, { passive: false });
+      }
+
+      update(dt) {
+        const clampedDt = Math.min(0.05, dt);
+        this.idleTime += clampedDt;
+
+        // 1. Advance page / cover turn animation with smooth damped spring physics
+        if (this.isTurning && !this.isDraggingTurn) {
+          const isCover = this.turnType !== 'page';
+          const stiffness = isCover ? 22 : 30;
+          const damping = isCover ? 8.6 : 9.8;
+          const acc = (this.turnTarget - this.turnProgress) * stiffness - this.turnVelocity * damping;
+          this.turnVelocity += acc * clampedDt;
+          this.turnProgress = Math.max(0, Math.min(1, this.turnProgress + this.turnVelocity * clampedDt));
+          this._syncBookLayout();
+
+          if (this.turnTarget === 1 && (this.turnProgress >= 0.994 || (this.turnProgress > 0.96 && Math.abs(this.turnVelocity) < 0.05))) {
+            this.turnProgress = 1;
+            this.turnVelocity = 0;
+            this._finishTurn(true);
+          } else if (this.turnTarget === 0 && (this.turnProgress <= 0.006 || (this.turnProgress < 0.04 && Math.abs(this.turnVelocity) < 0.05))) {
+            this.turnProgress = 0;
+            this.turnVelocity = 0;
+            this._finishTurn(false);
+          }
+        }
+
+        // 2. Smooth hover corner-peel & cover whisper-lift affordances
+        const hoverK = 1 - Math.exp(-clampedDt * 11);
+        const prevR = this.hoverPeelRight;
+        const prevL = this.hoverPeelLeft;
+        const prevC = this.hoverCoverLift;
+        this.hoverPeelRight += (this.hoverPeelRightTarget - this.hoverPeelRight) * hoverK;
+        this.hoverPeelLeft += (this.hoverPeelLeftTarget - this.hoverPeelLeft) * hoverK;
+        this.hoverCoverLift += (this.hoverCoverLiftTarget - this.hoverCoverLift) * hoverK;
+
+        if (Math.abs(this.hoverPeelRight - prevR) > 0.0004) {
+          this._applyHoverPeelToRestingPage(this.rightPageMesh, this.rightBasePos, 'right', this.hoverPeelRight);
+        }
+        if (Math.abs(this.hoverPeelLeft - prevL) > 0.0004) {
+          this._applyHoverPeelToRestingPage(this.leftPageMesh, this.leftBasePos, 'left', this.hoverPeelLeft);
+        }
+        if (Math.abs(this.hoverCoverLift - prevC) > 0.0004 && !this.isTurning) {
+          this._syncBookLayout();
+        }
+
+        // 3. Smooth silk ribbon bookmark animation (out of book <-> inside book) + subtle resting breath
+        const targetRibbon = this.isCurrentSpreadBookmarked ? 1 : 0;
+        let ribbonNeedsSync = false;
+        if (Math.abs(targetRibbon - this.ribbonProgress) > 0.001 || Math.abs(this.ribbonVelocity) > 0.001) {
+          this.ribbonTime += clampedDt;
+          const k = 28;
+          const damp = 8.4;
+          const acc = (targetRibbon - this.ribbonProgress) * k - this.ribbonVelocity * damp;
+          this.ribbonVelocity += acc * clampedDt;
+          this.ribbonProgress = Math.max(0, Math.min(1, this.ribbonProgress + this.ribbonVelocity * clampedDt));
+          if (Math.abs(targetRibbon - this.ribbonProgress) < 0.002 && Math.abs(this.ribbonVelocity) < 0.01) {
+            this.ribbonProgress = targetRibbon;
+            this.ribbonVelocity = 0;
+          }
+          ribbonNeedsSync = true;
+        }
+        if (ribbonNeedsSync || !this.isTurning) {
+          const denom = Math.max(1, this.maxState - 1);
+          const ratio = this.state === 0 ? 0 : (this.state === this.maxState ? 1 : Math.max(0.05, Math.min(0.95, this.state / denom)));
+          const openF = (this.state === 0 || this.state === this.maxState) ? 0 : 1;
+          if (ribbonNeedsSync) this._syncBookLayout();
+          else this._updateRibbonGeometry(openF, Math.max(0.012, this.blockThickness * (1 - ratio)));
+        }
+
+        // 4. Smoothly interpolate 3D lighting atmosphere colors, intensities & lamp position
+        const themeK = 1 - Math.exp(-clampedDt * 4.2);
+        this.scene.background.lerp(this._themeTarget.bg, themeK);
+        this.scene.fog.color.lerp(this._themeTarget.fog, themeK);
+        this.ambientLight.color.lerp(this._themeTarget.ambColor, themeK);
+        this.ambientLight.intensity += (this._themeTarget.ambInt - this.ambientLight.intensity) * themeK;
+        this.keyLight.color.lerp(this._themeTarget.keyColor, themeK);
+        this.keyLight.intensity += (this._themeTarget.keyInt - this.keyLight.intensity) * themeK;
+        this.keyLight.position.lerp(this._themeTarget.keyPos, themeK);
+        this.fillLight.color.lerp(this._themeTarget.fillColor, themeK);
+        this.fillLight.intensity += (this._themeTarget.fillInt - this.fillLight.intensity) * themeK;
+        this.rimLight.color.lerp(this._themeTarget.rimColor, themeK);
+        this.rimLight.intensity += (this._themeTarget.rimInt - this.rimLight.intensity) * themeK;
+        if (this.dustMat) {
+          this.dustMat.color.lerp(this._themeTarget.dustColor, themeK);
+          this.dustMat.opacity += (this._themeTarget.dustOpacity - this.dustMat.opacity) * themeK;
+        }
+
+        // 5. Gently drift atmospheric dust motes in the lamp light
+        if (this.dustPoints && this._dustSeeds) {
+          const dPos = this.dustPoints.geometry.attributes.position;
+          for (let i = 0; i < this._dustSeeds.length; i++) {
+            const s = this._dustSeeds[i];
+            const t = this.idleTime * s.speed + s.phase;
+            dPos.setXYZ(
+              i,
+              s.bx + Math.sin(t * 0.7) * s.amp,
+              s.by + Math.cos(t * 0.55) * s.amp * 0.65,
+              s.bz + Math.sin(t * 0.45 + 1.4) * s.amp
+            );
+          }
+          dPos.needsUpdate = true;
+        }
+
+        // 6. Smooth horizontal book centering on wooden desk
+        const smoothK = 1 - Math.exp(-clampedDt * 7.2);
+        this.bookShiftX += (this.bookTargetShiftX - this.bookShiftX) * smoothK;
+        this.bookRoot.position.x = this.bookShiftX;
+
+        // 7. Smooth camera orbit, responsive framing & subtle living parallax
+        this.camPolar += (this.camTargetPolar - this.camPolar) * smoothK;
+        this.camAzim += (this.camTargetAzim - this.camAzim) * smoothK;
+        this.zoomFactor += (this.targetZoomFactor - this.zoomFactor) * (1 - Math.exp(-clampedDt * 8.5));
+        this.parallaxX += (this.parallaxTargetX - this.parallaxX) * (1 - Math.exp(-clampedDt * 4.5));
+        this.parallaxY += (this.parallaxTargetY - this.parallaxY) * (1 - Math.exp(-clampedDt * 4.5));
+
+        const dist = this._computeResponsiveDistance();
+        const aspect = (this.container.clientWidth || window.innerWidth) / Math.max(1, this.container.clientHeight || window.innerHeight);
+        // Slightly lift look target in portrait so floating dock never overlaps the bottom edge of the book
+        this.camLookTarget.set(0, 0.22, aspect < 0.85 ? 0.25 : 0.12);
+        this.camCurrentLook.lerp(this.camLookTarget, 1 - Math.exp(-clampedDt * 6.5));
+
+        const effPolar = Math.max(0.05, Math.min(1.24, this.camPolar + this.parallaxY));
+        const effAzim = this.camAzim + this.parallaxX;
+        const sinP = Math.sin(effPolar);
+        const cosP = Math.cos(effPolar);
+        this.camera.position.set(
+          this.camCurrentLook.x + dist * sinP * Math.sin(effAzim),
+          this.camCurrentLook.y + dist * cosP,
+          this.camCurrentLook.z + dist * sinP * Math.cos(effAzim)
+        );
+        this.camera.lookAt(this.camCurrentLook);
+
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
+    /* =========================================================================
+     * 8. APPLICATION BOOTSTRAP & UI WIRING
+     * ========================================================================= */
+    window.onload = function () {
+      const container = document.getElementById('canvas-container');
+      const fileInput = document.getElementById('pdf-file-input');
+      const dropOverlay = document.getElementById('drop-overlay');
+      const interactionHint = document.getElementById('interaction-hint');
+      const toastBox = document.getElementById('toast-box');
+
+      const btnUpload = document.getElementById('btn-upload');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const pageStatus = document.getElementById('page-status');
+      const progressBar = document.getElementById('progress-bar');
+
+      const btnCamera = document.getElementById('btn-camera');
+      const cameraLabel = document.getElementById('camera-label');
+      const btnZoomIn = document.getElementById('btn-zoom-in');
+      const btnZoomOut = document.getElementById('btn-zoom-out');
+
+      const btnTheme = document.getElementById('btn-theme');
+      const themeIcon = document.getElementById('theme-icon');
+      const themeLabel = document.getElementById('theme-label');
+
+      const btnThumbs = document.getElementById('btn-thumbs');
+      const thumbDrawer = document.getElementById('thumb-drawer');
+      const btnCloseThumbs = document.getElementById('btn-close-thumbs');
+      const thumbGrid = document.getElementById('thumb-grid');
+      const bookTitleLabel = document.getElementById('book-title-label');
+      const bookMetaLabel = document.getElementById('book-meta-label');
+
+      const btnBookmark = document.getElementById('btn-bookmark');
+      const bookmarkDrawer = document.getElementById('bookmark-drawer');
+      const btnCloseBookmarks = document.getElementById('btn-close-bookmarks');
+      const btnToggleCurrentBm = document.getElementById('btn-toggle-current-bookmark');
+      const btnToggleBmLabel = document.getElementById('btn-toggle-bm-label');
+      const bookmarkList = document.getElementById('bookmark-list');
+      const iconBmOutline = document.getElementById('icon-bookmark-outline');
+      const iconBmFilled = document.getElementById('icon-bookmark-filled');
+      const bookmarkDot = document.getElementById('bookmark-dot');
+
+      const btnAmbient = document.getElementById('btn-ambient');
+      const ambientPopover = document.getElementById('ambient-popover');
+      const btnCloseAmbient = document.getElementById('btn-close-ambient');
+      const ambientOpts = document.querySelectorAll('.ambient-opt');
+      const ambientVolume = document.getElementById('ambient-volume');
+      const ambientVolLabel = document.getElementById('ambient-vol-label');
+      const ambientActiveDot = document.getElementById('ambient-active-dot');
+
+      const btnSound = document.getElementById('btn-sound');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+
+      const btnCoffee = document.getElementById('btn-coffee');
+      const coffeeModal = document.getElementById('coffee-modal');
+      const btnCloseCoffee = document.getElementById('btn-close-coffee');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastBox.textContent = msg;
+        toastBox.classList.remove('opacity-0', 'translate-y-2', 'scale-95');
+        toastBox.classList.add('opacity-100', 'translate-y-0', 'scale-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBox.classList.add('opacity-0', 'translate-y-2', 'scale-95');
+          toastBox.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
+        }, 2600);
+      }
+
+      // Dynamic pointer-tracking Liquid Glass specular highlight across all glass surfaces
+      const glassSurfaces = document.querySelectorAll('.liquid-glass, .liquid-pill');
+      window.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        for (let i = 0; i < glassSurfaces.length; i++) {
+          const el = glassSurfaces[i];
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) continue;
+          el.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+          el.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+        }
+      }, { passive: true });
+
+      function closeAllPopovers(except = null) {
+        [thumbDrawer, ambientPopover, bookmarkDrawer].forEach((el) => {
+          if (el !== except) el.classList.remove('is-open');
+        });
+        if (except !== coffeeModal) {
+          coffeeModal.classList.remove('is-open');
+        }
+      }
+
+      btnCoffee.addEventListener('click', () => {
+        const willOpen = !coffeeModal.classList.contains('is-open');
+        closeAllPopovers(willOpen ? coffeeModal : null);
+        coffeeModal.classList.toggle('is-open', willOpen);
+      });
+      btnCloseCoffee.addEventListener('click', () => {
+        coffeeModal.classList.remove('is-open');
+      });
+      coffeeModal.addEventListener('click', (e) => {
+        if (e.target === coffeeModal) {
+          coffeeModal.classList.remove('is-open');
+        }
+      });
+
+      const engine = new TactileBookEngine(container);
+
+      engine.onFirstInteraction = () => {
+        interactionHint.classList.add('opacity-0', '-translate-y-1.5');
+      };
+
+      function getCurrentSpreadLabel() {
+        if (!engine.provider) return 'Cover';
+        if (engine.state === 0) return 'Front Cover';
+        if (engine.state === engine.maxState) return 'Back Cover';
+        const sp = engine.getSpreadPages(engine.state);
+        if (sp.left && sp.right) return `Pages ${sp.left}–${sp.right}`;
+        if (sp.right) return `Page ${sp.right}`;
+        if (sp.left) return `Page ${sp.left}`;
+        return 'Open Spread';
+      }
+
+      function renderBookmarkList() {
+        if (!engine.provider) return;
+        const list = BookmarkStore.getForBook(engine.provider.id);
+        const isMarked = BookmarkStore.has(engine.provider.id, engine.state);
+
+        iconBmOutline.classList.toggle('hidden', isMarked);
+        iconBmFilled.classList.toggle('hidden', !isMarked);
+        bookmarkDot.classList.toggle('hidden', list.length === 0 || isMarked);
+        btnToggleBmLabel.textContent = isMarked ? 'Remove Bookmark Here' : `Bookmark ${getCurrentSpreadLabel()}`;
+        engine.setBookmarkedVisual(isMarked);
+
+        bookmarkList.innerHTML = '';
+        if (list.length === 0) {
+          bookmarkList.innerHTML = '<p class="py-3 text-center text-[11px] text-stone-400">No bookmarks yet for this book.</p>';
+          return;
+        }
+
+        list.forEach((bm) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs';
+          row.innerHTML = `
+            <button type="button" class="flex-1 text-left font-medium text-stone-200 hover:text-amber-300 transition">${bm.label}</button>
+            <button type="button" class="del-bm rounded-lg p-1 text-stone-400 hover:bg-white/10 hover:text-rose-400" title="Remove">&times;</button>
+          `;
+          row.querySelector('button').addEventListener('click', () => {
+            engine.jumpToState(bm.stateIndex);
+            closeAllPopovers();
+          });
+          row.querySelector('.del-bm').addEventListener('click', () => {
+            BookmarkStore.remove(engine.provider.id, bm.stateIndex);
+            renderBookmarkList();
+          });
+          bookmarkList.appendChild(row);
+        });
+      }
+
+      function toggleCurrentBookmark() {
+        if (!engine.provider) return;
+        const label = getCurrentSpreadLabel();
+        const added = BookmarkStore.toggle(engine.provider.id, engine.state, label);
+        renderBookmarkList();
+        showToast(added ? `Bookmarked ${label}` : `Removed bookmark from ${label}`);
+      }
+
+      function updateUI() {
+        if (!engine.provider) return;
+        const label = getCurrentSpreadLabel();
+        pageStatus.textContent = label.replace('Front ', '').replace('Back ', '');
+        btnPrev.disabled = engine.state <= 0;
+        btnNext.disabled = engine.state >= engine.maxState;
+
+        const pct = engine.maxState > 0 ? (engine.state / engine.maxState) * 100 : 0;
+        progressBar.style.width = `${pct.toFixed(1)}%`;
+
+        renderBookmarkList();
+      }
+
+      engine.onStateChange = updateUI;
+
+      async function buildThumbnails(provider) {
+        bookTitleLabel.textContent = provider.title;
+        bookMetaLabel.textContent = `${provider.pageCount} pages • Click any page to jump`;
+        thumbGrid.innerHTML = '';
+
+        const limit = Math.min(provider.pageCount, 48);
+        for (let p = 1; p <= limit; p++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'group flex shrink-0 flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1.5 transition hover:border-amber-400/60 hover:bg-white/10';
+          btn.innerHTML = `
+            <div class="flex h-24 w-16 items-center justify-center overflow-hidden rounded-lg bg-stone-800 text-[10px] text-stone-400">
+              <span>${p}</span>
+            </div>
+            <span class="text-[10px] font-medium text-stone-300 group-hover:text-amber-300">${p === 1 ? 'Cover' : 'p.' + p}</span>
+          `;
+          btn.addEventListener('click', () => {
+            engine.jumpToPage(p);
+            closeAllPopovers();
+          });
+          thumbGrid.appendChild(btn);
+
+          // Lazy render thumbnail image
+          provider.getThumbnailDataUrl(p).then((url) => {
+            const box = btn.querySelector('div');
+            if (box) {
+              box.innerHTML = `<img src="${url}" alt="Page ${p}" class="h-full w-full object-cover" />`;
+            }
+          }).catch(() => {});
+        }
+      }
+
+      async function loadPdfFile(file) {
+        if (!file || !file.name.toLowerCase().endsWith('.pdf')) {
+          showToast('Please select a valid .pdf file');
+          return;
+        }
+        try {
+          showToast(`Binding "${file.name}"…`);
+          const buf = await file.arrayBuffer();
+          const pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+          const provider = new PdfBookProvider(pdfDoc, file.name);
+          await provider.init();
+          await engine.loadProvider(provider);
+          buildThumbnails(provider);
+          showToast(`Bound "${provider.title}" (${provider.pageCount} pages)`);
+        } catch (err) {
+          console.error(err);
+          showToast('Could not read that PDF file');
+        }
+      }
+
+      // Dock button listeners
+      btnUpload.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          loadPdfFile(e.target.files[0]);
+          fileInput.value = '';
+        }
+      });
+
+      btnPrev.addEventListener('click', () => engine.startTurn(-1, false));
+      btnNext.addEventListener('click', () => engine.startTurn(1, false));
+
+      btnCamera.addEventListener('click', () => {
+        const name = engine.cycleCameraPreset();
+        cameraLabel.textContent = name;
+        showToast(`Camera: ${name}`);
+      });
+
+      btnZoomIn.addEventListener('click', () => engine.adjustZoom(-0.14));
+      btnZoomOut.addEventListener('click', () => engine.adjustZoom(0.14));
+
+      btnTheme.addEventListener('click', () => {
+        const t = engine.cycleTheme();
+        document.body.dataset.theme = t.id;
+        themeIcon.textContent = t.icon;
+        themeLabel.textContent = t.name;
+        showToast(`Desk Atmosphere: ${t.name}`);
+      });
+
+      btnThumbs.addEventListener('click', () => {
+        const willOpen = !thumbDrawer.classList.contains('is-open');
+        closeAllPopovers(willOpen ? thumbDrawer : null);
+        thumbDrawer.classList.toggle('is-open', willOpen);
+      });
+      btnCloseThumbs.addEventListener('click', () => thumbDrawer.classList.remove('is-open'));
+
+      btnBookmark.addEventListener('click', () => {
+        const willOpen = !bookmarkDrawer.classList.contains('is-open');
+        closeAllPopovers(willOpen ? bookmarkDrawer : null);
+        bookmarkDrawer.classList.toggle('is-open', willOpen);
+      });
+      btnCloseBookmarks.addEventListener('click', () => bookmarkDrawer.classList.remove('is-open'));
+      btnToggleCurrentBm.addEventListener('click', toggleCurrentBookmark);
+
+      btnAmbient.addEventListener('click', () => {
+        const willOpen = !ambientPopover.classList.contains('is-open');
+        closeAllPopovers(willOpen ? ambientPopover : null);
+        ambientPopover.classList.toggle('is-open', willOpen);
+      });
+      btnCloseAmbient.addEventListener('click', () => ambientPopover.classList.remove('is-open'));
+      ambientOpts.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.ambient;
+          AmbientSoundscape.setMode(mode);
+          ambientOpts.forEach((b) => {
+            const active = b.dataset.ambient === mode;
+            b.classList.toggle('border-amber-400/70', active);
+            b.classList.toggle('bg-amber-500/20', active);
+            b.classList.toggle('text-amber-200', active);
+          });
+          ambientActiveDot.classList.toggle('hidden', mode === 'off');
+          btnAmbient.classList.toggle('text-amber-300', mode !== 'off');
+          btnAmbient.classList.toggle('text-stone-400', mode === 'off');
+        });
+      });
+
+      ambientVolume.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        ambientVolLabel.textContent = `${val}%`;
+        AmbientSoundscape.setVolume(val / 100);
+      });
+
+      btnSound.addEventListener('click', () => {
+        const next = !TactileAudio.isEnabled();
+        TactileAudio.setEnabled(next);
+        iconSoundOn.classList.toggle('hidden', !next);
+        iconSoundOff.classList.toggle('hidden', next);
+        showToast(next ? 'Page audio enabled' : 'Page audio muted');
+      });
+
+      // Keyboard navigation
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          engine.startTurn(1, false);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          engine.startTurn(-1, false);
+        } else if (e.key === 'b' || e.key === 'B') {
+          toggleCurrentBookmark();
+        } else if (e.key === '+' || e.key === '=') {
+          engine.adjustZoom(-0.14);
+        } else if (e.key === '-' || e.key === '_') {
+          engine.adjustZoom(0.14);
+        } else if (e.key === 'Escape') {
+          closeAllPopovers();
+        }
+      });
+
+      // Drag-and-drop PDF onto desk
+      let dragDepth = 0;
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragDepth++;
+        dropOverlay.classList.remove('hidden');
+        dropOverlay.classList.add('flex');
+      });
+      window.addEventListener('dragover', (e) => e.preventDefault());
+      window.addEventListener('dragleave', () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) {
+          dropOverlay.classList.add('hidden');
+          dropOverlay.classList.remove('flex');
+        }
+      });
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        dropOverlay.classList.add('hidden');
+        dropOverlay.classList.remove('flex');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          loadPdfFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      // Responsive resize & mobile orientation changes
+      const handleResize = () => engine.resize();
+      window.addEventListener('resize', handleResize);
+      window.addEventListener('orientationchange', () => setTimeout(handleResize, 120));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', handleResize);
+      }
+
+      // Load built-in illustrated demo book immediately
+      const demo = new DemoBookProvider();
+      engine.loadProvider(demo).then(() => {
+        buildThumbnails(demo);
+      });
+
+      // Main animation loop
+      let lastTime = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = (now - lastTime) / 1000;
+        lastTime = now;
+        engine.update(dt);
+      }
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
