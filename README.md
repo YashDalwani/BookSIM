@@ -47,28 +47,6 @@ An immersive, tactile 3D PDF book reader that turns any local PDF into a physica
 
 ---
 
-## Getting Started
-
-BookSIM is built as a self-contained single-file web app (`folio3d-reader.html`) with no build step required.
-
-### Option 1: Open Directly
-1. Clone the repository:
-   ```bash
-   git clone [https://github.com/](https://github.com/)<your-username>/booksim.git
-   cd booksim
-   ```
-2. Open `folio3d-reader.html` directly in any modern WebGL-enabled browser (Chrome, Safari, Firefox, Edge)—or serve it locally:
-   ```bash
-   npx serve .
-   ```
-
-### Option 2: Deploy to GitHub Pages
-1. Rename `folio3d-reader.html` to `index.html` (or keep it in the root).
-2. Go to **Settings → Pages** in your GitHub repository.
-3. Set the source branch to `main` and folder to `/ (root)`.
-
----
-
 ## Tech Stack
 
 - **[Three.js](https://threejs.org/)** — WebGL 3D scene, procedural wood/linen/foil textures, soft shadows, curved page-curl geometry, and animated silk ribbon mesh.
