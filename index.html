@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BookSIM — Experience books differently.</title>
+  <meta name="description" content="Read any PDF as a real hardcover book on a wooden desk. Runs entirely in your browser." />
+  <meta name="theme-color" content="#140f0c" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23140f0c'/%3E%3Cpath d='M8 9h7v14H8zM17 9h7v14h-7z' fill='%23f5b952'/%3E%3C/svg%3E" />
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
 
   <!-- Google Fonts: Inter & Playfair Display -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -314,6 +315,235 @@
     .drop-active {
       animation: pulseBorder 1.2s ease-in-out infinite;
     }
+
+    body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+    /* Visible keyboard focus on every control */
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--glass-accent);
+      outline-offset: 2px;
+    }
+    .liquid-pill, .liquid-glass { will-change: transform; }
+
+    /* Desk atmosphere swatch (replaces emoji so every icon shares one visual language) */
+    .theme-dot {
+      display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 9999px;
+      background: var(--dot, #f5b952);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.4), 0 0 9px var(--dot, #f5b952);
+      transition: background 0.5s var(--spring-ease), box-shadow 0.5s var(--spring-ease);
+    }
+    .theme-dot[data-theme="sunlit"] { --dot: #fde68a; }
+    .theme-dot[data-theme="midnight"] { --dot: #7f95d9; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .liquid-popover, .liquid-modal-backdrop, .liquid-modal-card, .liquid-btn, .liquid-cta, .liquid-progress {
+        transition-duration: 0.01ms !important;
+      }
+      .liquid-popover, .liquid-modal-card { filter: none !important; }
+      .animate-pulse, .drop-active { animation: none !important; }
+    }
+  </style>
+  <style id="utilities">
+/* Tailwind utilities used by this page (static build, replaces the CDN script) */
+*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb;--tw-translate-x:0px;--tw-translate-y:0px;--tw-scale-x:1;--tw-scale-y:1}
+html{line-height:1.5;-webkit-text-size-adjust:100%;tab-size:4}
+body{margin:0;line-height:inherit}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{font-size:inherit;font-weight:inherit}
+button,input{font-family:inherit;font-size:100%;font-weight:inherit;line-height:inherit;color:inherit;margin:0;padding:0}
+button{-webkit-appearance:button;background-color:transparent;background-image:none;text-transform:none;cursor:pointer}
+button:disabled{cursor:default}
+img,svg{display:block;vertical-align:middle}
+img{max-width:100%;height:auto}
+a{color:inherit;text-decoration:inherit}
+.hidden{display:none}
+@keyframes pulse{50%{opacity:.5}}
+.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) scale(var(--tw-scale-x),var(--tw-scale-y))}
+.-translate-y-1\.5{--tw-translate-y:-0.375rem;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) scale(var(--tw-scale-x),var(--tw-scale-y))}
+.absolute{position:absolute}
+.accent-amber-400{accent-color:rgb(251 191 36)}
+.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}
+.backdrop-blur-md{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.bg-amber-400{background-color:rgb(251 191 36)}
+.bg-amber-400\/20{background-color:rgb(251 191 36 / 0.2)}
+.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}
+.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}
+.bg-rose-400{background-color:rgb(251 113 133)}
+.bg-stone-800{background-color:rgb(41 37 36)}
+.bg-stone-950\/65{background-color:rgb(12 10 9 / 0.65)}
+.bg-stone-950\/70{background-color:rgb(12 10 9 / 0.7)}
+.bg-white\/12{background-color:rgb(255 255 255 / 0.12)}
+.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}
+.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}
+.border{border-width:1px}
+.border-2{border-width:2px}
+.border-amber-400\/70{border-color:rgb(251 191 36 / 0.7)}
+.border-dashed{border-style:dashed}
+.border-t{border-top-width:1px}
+.border-white\/10{border-color:rgb(255 255 255 / 0.1)}
+.border-white\/12{border-color:rgb(255 255 255 / 0.12)}
+.cursor-pointer{cursor:pointer}
+.fixed{position:fixed}
+.flex-1{flex:1 1 0%}
+.flex-col{flex-direction:column}
+.font-bold{font-weight:700}
+.font-medium{font-weight:500}
+.font-semibold{font-weight:600}
+.from-rose-600\/90{--tw-gradient-from:rgb(225 29 72 / 0.9);--tw-gradient-to:rgb(225 29 72 / 0);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
+.gap-0\.5{gap:0.125rem}
+.gap-1{gap:0.25rem}
+.gap-1\.5{gap:0.375rem}
+.gap-2{gap:0.5rem}
+.gap-2\.5{gap:0.625rem}
+.gap-3{gap:0.75rem}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.h-1\.5{height:0.375rem}
+.h-14{height:3.5rem}
+.h-24{height:6rem}
+.h-3\.5{height:0.875rem}
+.h-4{height:1rem}
+.h-7{height:1.75rem}
+.h-\[2\.5px\]{height:2.5px}
+.h-full{height:100%}
+.inset-0{inset:0px}
+.inset-x-3\.5{left:0.875rem;right:0.875rem}
+.items-baseline{align-items:baseline}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+.justify-center{justify-content:center}
+.leading-relaxed{line-height:1.625}
+.left-1\/2{left:50%}
+.max-h-44{max-height:11rem}
+.max-w-2xl{max-width:42rem}
+.max-w-\[32ch\]{max-width:32ch}
+.max-w-\[92vw\]{max-width:92vw}
+.max-w-\[96vw\]{max-width:96vw}
+.max-w-sm{max-width:24rem}
+.max-w-xs{max-width:20rem}
+.mb-2\.5{margin-bottom:0.625rem}
+.mb-3{margin-bottom:0.75rem}
+.min-w-\[58px\]{min-width:58px}
+.mt-3{margin-top:0.75rem}
+.mt-6{margin-top:1.5rem}
+.mx-0\.5{margin-left:0.125rem;margin-right:0.125rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.object-cover{object-fit:cover}
+.opacity-0{opacity:0}
+.opacity-100{opacity:1}
+.overflow-hidden{overflow:hidden}
+.overflow-x-auto{overflow-x:auto}
+.overflow-y-auto{overflow-y:auto}
+.p-1{padding:0.25rem}
+.p-1\.5{padding:0.375rem}
+.p-2{padding:0.5rem}
+.p-3\.5{padding:0.875rem}
+.p-4{padding:1rem}
+.p-8{padding:2rem}
+.pb-1\.5{padding-bottom:0.375rem}
+.pointer-events-auto{pointer-events:auto}
+.pointer-events-none{pointer-events:none}
+.pt-3{padding-top:0.75rem}
+.px-1{padding-left:0.25rem;padding-right:0.25rem}
+.px-10{padding-left:2.5rem;padding-right:2.5rem}
+.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}
+.px-3{padding-left:0.75rem;padding-right:0.75rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-5{padding-left:1.25rem;padding-right:1.25rem}
+.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}
+.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}
+.py-3{padding-top:0.75rem;padding-bottom:0.75rem}
+.py-8{padding-top:2rem;padding-bottom:2rem}
+.relative{position:relative}
+.right-1{right:0.25rem}
+.right-4{right:1rem}
+.rounded-2xl{border-radius:1rem}
+.rounded-\[24px\]{border-radius:24px}
+.rounded-\[28px\]{border-radius:28px}
+.rounded-\[30px\]{border-radius:30px}
+.rounded-full{border-radius:9999px}
+.rounded-lg{border-radius:.5rem}
+.rounded-xl{border-radius:.75rem}
+.scale-100{--tw-scale-x:1;--tw-scale-y:1;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) scale(var(--tw-scale-x),var(--tw-scale-y))}
+.scale-95{--tw-scale-x:0.95;--tw-scale-y:0.95;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) scale(var(--tw-scale-x),var(--tw-scale-y))}
+.shadow-\[0_0_6px_rgba\(251\,113\,133\,0\.9\)\]{box-shadow:0 0 6px rgba(251,113,133,0.9)}
+.shadow-\[0_0_8px_rgba\(251\,191\,36\,0\.9\)\]{box-shadow:0 0 8px rgba(251,191,36,0.9)}
+.shadow-inner{box-shadow:inset 0 2px 4px 0 rgb(0 0 0 / .05)}
+.shadow-lg{box-shadow:0 10px 15px -3px var(--tw-shadow-color,rgb(0 0 0 / .1)),0 4px 6px -4px var(--tw-shadow-color,rgb(0 0 0 / .1))}
+.shadow-rose-950\/40{--tw-shadow-color:rgb(76 5 25 / 0.4)}
+.shrink-0{flex-shrink:0}
+.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-\[10px\]{font-size:10px}
+.text-\[11px\]{font-size:11px}
+.text-amber-100{color:rgb(254 243 199)}
+.text-amber-200{color:rgb(253 230 138)}
+.text-amber-200\/95{color:rgb(253 230 138 / 0.95)}
+.text-amber-300{color:rgb(252 211 77)}
+.text-base{font-size:1rem;line-height:1.5rem}
+.text-center{text-align:center}
+.text-left{text-align:left}
+.text-right{text-align:right}
+.text-rose-400{color:rgb(251 113 133)}
+.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-stone-100{color:rgb(245 245 244)}
+.text-stone-100\/95{color:rgb(245 245 244 / 0.95)}
+.text-stone-200{color:rgb(231 229 228)}
+.text-stone-200\/85{color:rgb(231 229 228 / 0.85)}
+.text-stone-200\/90{color:rgb(231 229 228 / 0.9)}
+.text-stone-300{color:rgb(214 211 209)}
+.text-stone-300\/75{color:rgb(214 211 209 / 0.75)}
+.text-stone-300\/80{color:rgb(214 211 209 / 0.8)}
+.text-stone-400{color:rgb(168 162 158)}
+.text-stone-500{color:rgb(120 113 108)}
+.text-stone-950{color:rgb(12 10 9)}
+.text-white{color:rgb(255 255 255)}
+.text-xs{font-size:.75rem;line-height:1rem}
+.to-rose-500\/90{--tw-gradient-to:rgb(244 63 94 / 0.9)}
+.top-1{top:0.25rem}
+.top-16{top:4rem}
+.top-3\.5{top:0.875rem}
+.top-4{top:1rem}
+.tracking-wide{letter-spacing:.025em}
+.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter,backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}
+.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}
+.translate-y-0{--tw-translate-y:0px;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) scale(var(--tw-scale-x),var(--tw-scale-y))}
+.translate-y-2{--tw-translate-y:0.5rem;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) scale(var(--tw-scale-x),var(--tw-scale-y))}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w-0{width:0px}
+.w-1\.5{width:0.375rem}
+.w-14{width:3.5rem}
+.w-16{width:4rem}
+.w-3\.5{width:0.875rem}
+.w-4{width:1rem}
+.w-7{width:1.75rem}
+.w-8{width:2rem}
+.w-\[90vw\]{width:90vw}
+.w-\[92vw\]{width:92vw}
+.w-full{width:100%}
+.w-px{width:1px}
+.z-20{z-index:20}
+.z-30{z-index:30}
+.z-40{z-index:40}
+.z-50{z-index:50}
+.duration-300{transition-duration:300ms}
+.duration-700{transition-duration:700ms}
+.flex{display:flex}
+.inline-flex{display:inline-flex}
+.grid{display:grid}
+.hidden{display:none}
+.group:hover .group-hover\:text-amber-300{color:rgb(252 211 77)}
+.hover\:bg-white\/10:hover{background-color:rgb(255 255 255 / 0.1)}
+.hover\:border-amber-400\/60:hover{border-color:rgb(251 191 36 / 0.6)}
+.hover\:brightness-110:hover{filter:brightness(1.1)}
+.hover\:text-amber-100:hover{color:rgb(254 243 199)}
+.hover\:text-amber-300:hover{color:rgb(252 211 77)}
+.hover\:text-rose-400:hover{color:rgb(251 113 133)}
+.hover\:text-white:hover{color:rgb(255 255 255)}
+.active\:scale-\[0\.97\]:active{--tw-scale-x:0.97;--tw-scale-y:0.97;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) scale(var(--tw-scale-x),var(--tw-scale-y))}
+.disabled\:opacity-30:disabled{opacity:.3}
+.disabled\:pointer-events-none:disabled{pointer-events:none}
+@media(min-width:640px){.sm\:gap-1\.5{gap:0.375rem}.sm\:h-3\.5{height:0.875rem}.sm\:inset-x-6{left:1.5rem;right:1.5rem}.sm\:min-w-\[82px\]{min-width:82px}.sm\:p-1\.5{padding:0.375rem}.sm\:px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.sm\:px-3{padding-left:0.75rem;padding-right:0.75rem}.sm\:py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.sm\:py-2{padding-top:0.5rem;padding-bottom:0.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-xs{font-size:.75rem;line-height:1rem}.sm\:top-5{top:1.25rem}.sm\:w-3\.5{width:0.875rem}.sm\:inline-flex{display:inline-flex}.sm\:inline{display:inline}.sm\:hidden{display:none}}
+@media(min-width:768px){.md\:inline{display:inline}}
   </style>
 </head>
 <body data-theme="warm">
@@ -325,50 +555,43 @@
 
   <!-- Minimal Atmospheric Brand Header & CTA (Liquid Glass Pills) -->
   <header id="brand-bar" class="pointer-events-none fixed top-3.5 inset-x-3.5 sm:top-5 sm:inset-x-6 z-20 flex items-center justify-between gap-3">
-    <div class="liquid-pill pointer-events-auto flex items-baseline gap-2.5 rounded-full px-4 py-1.5">
+    <div class="liquid-pill pointer-events-auto flex items-baseline gap-3 rounded-full px-4 py-1.5">
       <span class="brand-serif text-sm sm:text-base font-bold tracking-wide text-amber-100">BookSIM</span>
       <span class="hidden sm:inline text-[11px] tracking-wide text-stone-300/80">Experience books differently.</span>
     </div>
 
     <button id="btn-coffee" type="button" class="liquid-pill liquid-btn pointer-events-auto flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] sm:text-xs font-medium text-amber-200/95 hover:text-amber-100">
       <span>Buy me a coffee</span>
-      <span aria-hidden="true">☕</span>
+      <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg>
     </button>
   </header>
 
   <!-- Minimal Support Modal (Buy Me a Coffee — Liquid Glass) -->
-  <div id="coffee-modal" class="liquid-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-stone-950/65 p-4 backdrop-blur-md">
-    <div class="liquid-glass liquid-modal-card relative w-full max-w-sm rounded-[28px] p-6 text-center">
+  <div id="coffee-modal" role="dialog" aria-modal="true" aria-labelledby="coffee-title" class="liquid-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-stone-950/65 p-4 backdrop-blur-md">
+    <div class="liquid-glass liquid-modal-card relative w-full max-w-sm rounded-[28px] p-8 text-center">
       <button id="btn-close-coffee" type="button" class="liquid-btn absolute top-4 right-4 rounded-xl p-1.5 text-stone-300 hover:text-white" title="Close">
-        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
-      <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-300/25 bg-amber-400/15 text-2xl shadow-inner">
-        ☕
-      </div>
-      <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300/85">Immersive Digital Book Reader</p>
-      <h2 class="brand-serif mt-1 text-2xl font-bold text-stone-100">BookSIM</h2>
-      <p class="mt-1 text-xs italic text-stone-300/80">Experience books differently.</p>
-      <p class="mt-4 text-xs leading-relaxed text-stone-200/85">
-        BookSIM runs 100% locally in your browser with no ads or tracking. If it brought a little calm to your reading desk, consider supporting its craft.
+      <h2 id="coffee-title" class="brand-serif text-2xl font-bold text-stone-100">Support BookSIM</h2>
+      <p class="mx-auto mt-3 max-w-[32ch] text-sm leading-relaxed text-stone-200/85">
+        BookSIM runs entirely in your browser, with no ads and no tracking. If it made your reading calmer, you can help keep it going.
       </p>
-      <div class="mt-5 flex flex-col items-center justify-center gap-2.5">
-        <script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="yashdalwani" data-color="#FF5F5F" data-emoji="" data-font="Comic" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#ffffff" data-coffee-color="#FFDD00"></script>
-        <a href="https://www.buymeacoffee.com/yashdalwani" target="_blank" rel="noopener noreferrer" class="text-[11px] text-stone-300/80 underline decoration-stone-500/70 underline-offset-4 transition hover:text-amber-200">
-          buymeacoffee.com/yashdalwani
-        </a>
-      </div>
+      <a href="https://www.buymeacoffee.com/yashdalwani" target="_blank" rel="noopener noreferrer" class="liquid-cta mt-6 inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold text-stone-950">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg>
+        Buy me a coffee
+      </a>
     </div>
   </div>
 
   <!-- Subtle Floating Hint (auto-fades on first interaction) -->
   <div id="interaction-hint" class="liquid-pill pointer-events-none fixed top-16 sm:top-5 left-1/2 z-20 -translate-x-1/2 max-w-[92vw] truncate rounded-full px-4 py-1.5 text-[11px] tracking-wide text-stone-200/90 transition-all duration-700">
-    Click the cover to open &bull; Drag pages to peel &bull; Right-drag to orbit
+    Click the cover to open. Drag a page corner to turn it. Right-drag to orbit.
   </div>
 
   <!-- Toast Notification (Liquid Glass Pill) -->
-  <div id="toast-box" class="liquid-pill pointer-events-none fixed top-16 left-1/2 z-50 -translate-x-1/2 translate-y-2 scale-95 opacity-0 rounded-full px-4 py-2 text-xs font-medium text-amber-100 transition-all duration-300">
+  <div id="toast-box" role="status" aria-live="polite" aria-atomic="true" class="liquid-pill pointer-events-none fixed top-16 left-1/2 z-50 -translate-x-1/2 translate-y-2 scale-95 opacity-0 rounded-full px-4 py-2 text-xs font-medium text-amber-100 transition-all duration-300">
     Notification
   </div>
 
@@ -380,8 +603,8 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
       </div>
-      <p class="text-base font-semibold text-stone-100">Drop your PDF onto the reading desk</p>
-      <p class="text-xs text-stone-300/80">Bound locally in your browser &bull; Page 1 becomes the front hardcover</p>
+      <p class="text-base font-semibold text-stone-100">Drop a PDF to start reading</p>
+      <p class="text-xs text-stone-300/80">It stays on your device. Page 1 becomes the front cover.</p>
     </div>
   </div>
 
@@ -390,7 +613,7 @@
     <div class="mb-2.5 flex items-center justify-between px-1">
       <div>
         <h3 id="book-title-label" class="text-xs font-semibold text-stone-100">The Art of Paper &amp; Light</h3>
-        <p id="book-meta-label" class="text-[11px] text-stone-300/75">10 pages &bull; Click any page to jump</p>
+        <p id="book-meta-label" class="text-[11px] text-stone-300/75">10 pages. Select one to jump to it.</p>
       </div>
       <button id="btn-close-thumbs" type="button" class="liquid-btn rounded-xl p-1.5 text-stone-300 hover:text-white" title="Close">
         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -405,8 +628,8 @@
   <aside id="ambient-popover" class="liquid-glass liquid-popover popover-dock fixed left-1/2 z-30 w-[90vw] max-w-xs rounded-[24px] p-4">
     <div class="mb-3 flex items-center justify-between">
       <div>
-        <h3 class="text-xs font-semibold text-stone-100">Ambient Soundscape</h3>
-        <p class="text-[10px] text-stone-300/75">100% local Web Audio synthesis</p>
+        <h3 class="text-xs font-semibold text-stone-100">Ambient sound</h3>
+        <p class="text-[10px] text-stone-300/75">Generated in your browser</p>
       </div>
       <button id="btn-close-ambient" type="button" class="liquid-btn rounded-xl p-1.5 text-stone-300 hover:text-white" title="Close">
         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -417,16 +640,16 @@
 
     <div class="grid grid-cols-2 gap-2">
       <button data-ambient="off" type="button" class="ambient-opt liquid-btn flex items-center gap-2 rounded-2xl border border-white/12 bg-white/5 px-3 py-2 text-left text-xs font-medium text-stone-200">
-        <span>🔇</span><span>Silence</span>
+        <span>Silence</span>
       </button>
       <button data-ambient="rain" type="button" class="ambient-opt liquid-btn flex items-center gap-2 rounded-2xl border border-white/12 bg-white/5 px-3 py-2 text-left text-xs font-medium text-stone-200">
-        <span>🌧️</span><span>Rainy Window</span>
+        <span>Rainy window</span>
       </button>
       <button data-ambient="fire" type="button" class="ambient-opt liquid-btn flex items-center gap-2 rounded-2xl border border-white/12 bg-white/5 px-3 py-2 text-left text-xs font-medium text-stone-200">
-        <span>🔥</span><span>Fireplace</span>
+        <span>Fireplace</span>
       </button>
       <button data-ambient="library" type="button" class="ambient-opt liquid-btn flex items-center gap-2 rounded-2xl border border-white/12 bg-white/5 px-3 py-2 text-left text-xs font-medium text-stone-200">
-        <span>🏛️</span><span>Quiet Library</span>
+        <span>Quiet library</span>
       </button>
     </div>
 
@@ -442,7 +665,7 @@
     <div class="mb-3 flex items-center justify-between">
       <div>
         <h3 class="text-xs font-semibold text-stone-100">Bookmarks</h3>
-        <p class="text-[10px] text-stone-300/75">Saved locally per book &bull; Press B to toggle</p>
+        <p class="text-[10px] text-stone-300/75">Saved on this device. Press B to toggle.</p>
       </div>
       <button id="btn-close-bookmarks" type="button" class="liquid-btn rounded-xl p-1.5 text-stone-300 hover:text-white" title="Close">
         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -455,7 +678,7 @@
       <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24">
         <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
       </svg>
-      <span id="btn-toggle-bm-label">Bookmark Current Spread</span>
+      <span id="btn-toggle-bm-label">Bookmark this spread</span>
     </button>
 
     <div id="bookmark-list" class="thumb-scroll flex max-h-44 flex-col gap-1.5 overflow-y-auto"></div>
@@ -465,18 +688,18 @@
   <footer id="bottom-dock" class="fixed left-1/2 z-30 -translate-x-1/2 max-w-[96vw]">
     <div id="dock-inner" class="liquid-glass flex flex-col gap-1.5 rounded-[24px] px-2.5 py-2 sm:px-3 sm:py-2">
       <!-- Luminous Reading Progress Bar -->
-      <div class="h-[2.5px] w-full overflow-hidden rounded-full bg-white/12">
+      <div role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" class="h-[2.5px] w-full overflow-hidden rounded-full bg-white/12">
         <div id="progress-bar" class="liquid-progress h-full w-0 rounded-full"></div>
       </div>
 
       <div class="no-scrollbar flex items-center gap-0.5 overflow-x-auto sm:gap-1.5">
         <!-- Upload PDF -->
-        <button id="btn-upload" type="button" class="liquid-cta flex shrink-0 items-center gap-1.5 rounded-2xl px-3 py-2 sm:py-1.5 text-xs font-semibold text-stone-950" title="Upload local PDF">
+        <button id="btn-upload" type="button" class="liquid-cta flex shrink-0 items-center gap-1.5 rounded-2xl px-3 py-2 sm:py-1.5 text-xs font-semibold text-stone-950" title="Open a PDF from your device">
           <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
-          <span class="hidden sm:inline">Upload PDF</span>
-          <span class="sm:hidden">PDF</span>
+          <span class="hidden sm:inline">Open PDF</span>
+          <span class="sm:hidden">Open</span>
         </button>
 
         <div class="mx-0.5 h-4 w-px shrink-0 bg-white/15"></div>
@@ -489,7 +712,7 @@
         </button>
 
         <div class="min-w-[58px] sm:min-w-[82px] shrink-0 text-center text-[11px] sm:text-xs font-medium tracking-wide text-stone-100/95">
-          <span id="page-status">Cover</span>
+          <span id="page-status" aria-live="polite">Cover</span>
         </div>
 
         <button id="btn-next" type="button" class="liquid-btn shrink-0 rounded-xl p-2 sm:p-1.5 text-stone-100 disabled:opacity-30 disabled:pointer-events-none" title="Next Page (→)">
@@ -524,7 +747,7 @@
 
         <!-- Desk Atmosphere Cycler -->
         <button id="btn-theme" type="button" class="liquid-btn flex shrink-0 items-center gap-1 rounded-xl p-2 sm:px-2.5 sm:py-1.5 text-xs font-medium text-amber-200" title="Cycle Desk Atmosphere (Warm Study / Sunlit Desk / Midnight Lamp)">
-          <span id="theme-icon">🕯️</span>
+          <span id="theme-icon" class="theme-dot" data-theme="warm" aria-hidden="true"></span>
           <span id="theme-label" class="hidden md:inline">Warm Study</span>
         </button>
 
@@ -654,8 +877,32 @@
         } catch (_) {}
       }
 
+      function playPageLand() {
+        if (!enabled) return;
+        const c = ensureCtx();
+        if (!c) return;
+        try {
+          const len = Math.floor(c.sampleRate * 0.11);
+          const buf = c.createBuffer(1, len, c.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+          const src = c.createBufferSource();
+          src.buffer = buf;
+          const lp = c.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 900;
+          const g = c.createGain();
+          g.gain.value = 0.14;
+          src.connect(lp);
+          lp.connect(g);
+          g.connect(c.destination);
+          src.start(c.currentTime);
+        } catch (_) {}
+      }
+
       return {
         playPageFlip,
+        playPageLand,
         playCoverThud,
         setEnabled(val) { enabled = !!val; },
         isEnabled() { return enabled; }
@@ -1739,15 +1986,22 @@
 
         // Camera & Orbit state
         this.cameraPresets = [
-          { name: 'Reading', polar: 0.44, azim: 0.0, distMul: 1.0 },
-          { name: 'Top-Down', polar: 0.08, azim: 0.0, distMul: 0.96 },
-          { name: 'Desk 3/4', polar: 0.78, azim: -0.46, distMul: 1.06 },
-          { name: 'Free Orbit', polar: 0.56, azim: 0.25, distMul: 1.04 }
+          { name: 'Reading', polar: 0.17, azim: 0.0, distMul: 1.0, parallax: 0.2 },
+          { name: 'Top-Down', polar: 0.03, azim: 0.0, distMul: 1.0, parallax: 0 },
+          { name: 'Desk 3/4', polar: 0.78, azim: -0.46, distMul: 1.1, parallax: 1 },
+          { name: 'Free Orbit', polar: 0.56, azim: 0.25, distMul: 1.06, parallax: 1 }
         ];
         this.cameraPresetIndex = 0;
-        this.camPolar = 0.44;
+        this.camPolar = 0.17;
         this.camAzim = 0.0;
-        this.camTargetPolar = 0.44;
+        this.camTargetPolar = 0.17;
+        this.focusSide = 'right';
+        this.turnFromState = 0;
+        this.landPhase = 0;
+        this._landing = false;
+        this._landDuration = 0.38;
+        this.uiInsets = { top: 0, bottom: 0 };
+        this._wasSingle = false;
         this.camTargetAzim = 0.0;
         this.zoomFactor = 1.0;
         this.targetZoomFactor = 1.0;
@@ -2492,6 +2746,9 @@
         const curlIntensity = Math.sin(t * Math.PI);
         const velFlex = Math.max(-0.22, Math.min(0.22, this.turnVelocity * 0.045)) * curlIntensity;
 
+        const land = this._landing ? this.landPhase : 1;
+        const rebound = this._landing ? Math.sin(Math.min(1, land * 1.7) * Math.PI) * Math.pow(1 - land, 2) : 0;
+
         const frontPos = this.turnFrontMesh.geometry.attributes.position;
         const backPos = this.turnBackMesh.geometry.attributes.position;
         const base = this.turnBasePos;
@@ -2512,7 +2769,8 @@
           const lift = restArch * (1 - curlIntensity * 0.55) + airLift;
 
           const x = Math.cos(localTheta) * bx;
-          const y = baseY + Math.sin(localTheta) * bx + lift * (0.45 + 0.55 * Math.abs(Math.cos(localTheta * 0.5))) + 0.015;
+          const settleY = rebound * Math.pow(u, 1.6) * 0.075 * (0.75 + 0.5 * v);
+          const y = baseY + Math.sin(localTheta) * bx + lift + settleY + 0.004;
           const z = bz - Math.sin(u * Math.PI) * curlIntensity * 0.068 * (v - 0.5);
 
           frontPos.setXYZ(i, x, y, z);
@@ -2578,22 +2836,16 @@
 
       async _refreshVisiblePages() {
         if (!this.provider) return;
+        const run = (this._refreshRun = (this._refreshRun || 0) + 1);
         const { left, right } = this.getSpreadPages(this.state);
-
-        if (left) {
-          const tL = await this.provider.getPageTexture(left);
-          this.leftPageMat.map = tL;
-        } else {
-          this.leftPageMat.map = this.endpaperTex;
-        }
+        const [tL, tR] = await Promise.all([
+          left ? this.provider.getPageTexture(left) : this.endpaperTex,
+          right ? this.provider.getPageTexture(right) : this.endpaperTex
+        ]);
+        if (run !== this._refreshRun) return;
+        this.leftPageMat.map = tL;
         this.leftPageMat.needsUpdate = true;
-
-        if (right) {
-          const tR = await this.provider.getPageTexture(right);
-          this.rightPageMat.map = tR;
-        } else {
-          this.rightPageMat.map = this.endpaperTex;
-        }
+        this.rightPageMat.map = tR;
         this.rightPageMat.needsUpdate = true;
 
         // Prefetch adjacent spreads silently
@@ -2647,7 +2899,15 @@
           backAngle = 0;
           openFactor = 1;
           const denom = Math.max(1, this.maxState - 1);
-          progressRatio = Math.max(0.05, Math.min(0.95, this.state / denom));
+          const ratioAt = (st) => Math.max(0.05, Math.min(0.95, st / denom));
+          if (this.isTurning && this.turnType === 'page') {
+            const pr = this.turnProgress;
+            const k = pr * pr * (3 - 2 * pr);
+            const r0 = ratioAt(this.turnFromState);
+            progressRatio = r0 + (ratioAt(this.turnFromState + this.turnDir) - r0) * k;
+          } else {
+            progressRatio = ratioAt(this.state);
+          }
         }
 
         // Front hardcover pivot lifts smoothly from top of block (when closed) down to desk level (when open)
@@ -2680,10 +2940,13 @@
         const isClosedBack = this.state === this.maxState && !this.isTurning;
         const showOpenPages = !isClosedFront && !isClosedBack;
 
-        this.leftPageMesh.visible = showOpenPages && openFactor > 0.15;
+        const turnKind = this.isTurning ? this.turnType : '';
+        const leftMin = turnKind === 'front-cover' ? 0.94 : 0.02;
+        const rightMin = turnKind === 'back-cover' ? 0.94 : 0.02;
+        this.leftPageMesh.visible = showOpenPages && openFactor > leftMin;
         this.leftPageMesh.position.set(0, bt + leftH + 0.004, 0);
 
-        this.rightPageMesh.visible = showOpenPages && openFactor > 0.15;
+        this.rightPageMesh.visible = showOpenPages && openFactor > rightMin;
         this.rightPageMesh.position.set(0, bt + rightH + 0.004, 0);
 
         this.gutterMesh.visible = openFactor > 0.35;
@@ -2704,18 +2967,45 @@
 
         // Deform active turning page if flipping an inner sheet
         if (this.isTurning && this.turnType === 'page') {
-          const baseY = bt + Math.max(leftH, rightH) + 0.008;
+          const rawT = this.turnDir === 1 ? this.turnProgress : 1 - this.turnProgress;
+          const e = rawT * rawT * (3 - 2 * rawT);
+          // Sheet rides from the top of the right stack to the top of the left stack
+          const baseY = bt + rightH + (leftH - rightH) * e + 0.004;
           this._deformTurningSheet(this.turnProgress, this.turnDir, baseY);
         }
       }
 
       async startTurn(dir, interactive = false) {
+        if (this._finishing) {
+          this._skipLanding();
+          await this._finishPromise;
+        }
         if (this.isTurning || !this.provider) return false;
+        try {
+          return await this._startTurnInner(dir, interactive);
+        } catch (err) {
+          console.error(err);
+          this.isTurning = false;
+          this.isDraggingTurn = false;
+          this.turnProgress = 0;
+          this.turnFrontMesh.visible = false;
+          this.turnBackMesh.visible = false;
+          await this._refreshVisiblePages().catch(() => {});
+          this._syncBookLayout();
+          return false;
+        } finally {
+          this._turnLoading = false;
+        }
+      }
+
+      async _startTurnInner(dir, interactive) {
         const targetState = this.state + dir;
         if (targetState < 0 || targetState > this.maxState) return false;
 
         this._markInteracted();
+        this.turnFromState = this.state;
         this.isTurning = true;
+        this._turnLoading = true;
         this.turnDir = dir;
         this.turnProgress = 0;
         this.turnTarget = interactive ? 0 : 1;
@@ -2777,26 +3067,58 @@
         return true;
       }
 
-      async _finishTurn(completed) {
+      _skipLanding() {
+        this.landPhase = 1;
+        this._landing = false;
+        const r = this._landResolve;
+        this._landResolve = null;
+        if (r) r();
+      }
+
+      _finishTurn(completed) {
+        if (this._finishing) return this._finishPromise;
+        this._finishing = true;
         const prevState = this.state;
         if (completed) {
           this.state = Math.max(0, Math.min(this.maxState, this.state + this.turnDir));
+          this.focusSide = this._defaultFocus(this.turnDir);
         }
-        this.isTurning = false;
+        // Hold the exact end pose while the resting pages receive their new textures
+        this.turnProgress = completed ? 1 : 0;
+        this.turnVelocity = 0;
         this.isDraggingTurn = false;
-        this.turnProgress = 0;
-        this.turnFrontMesh.visible = false;
-        this.turnBackMesh.visible = false;
-
-        await this._refreshVisiblePages();
-        this._syncBookLayout();
-        if (prevState !== this.state || completed) {
-          this._notifyState();
+        let landed = Promise.resolve();
+        if (this.turnType === 'page') {
+          const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          this.landPhase = 0;
+          this._landDuration = calm ? 0.01 : 0.38;
+          this._landing = true;
+          landed = Promise.race([
+            new Promise((res) => { this._landResolve = res; }),
+            new Promise((res) => setTimeout(res, 1500))
+          ]);
+          TactileAudio.playPageLand();
         }
+        this._syncBookLayout();
+        this._finishPromise = (async () => {
+          try { await Promise.all([this._refreshVisiblePages(), landed]); } catch (_) {}
+          this._skipLanding();
+          this.isTurning = false;
+          this.turnProgress = 0;
+          this.turnFrontMesh.visible = false;
+          this.turnBackMesh.visible = false;
+          this._syncBookLayout();
+          if (prevState !== this.state || completed) this._notifyState();
+        })().finally(() => { this._finishing = false; this._finishPromise = null; });
+        return this._finishPromise;
       }
 
       async jumpToState(targetState) {
         if (!this.provider) return;
+        if (this._finishPromise) {
+          this._skipLanding();
+          await this._finishPromise;
+        }
         const clamped = Math.max(0, Math.min(this.maxState, targetState));
         if (clamped === this.state && !this.isTurning) return;
         this._markInteracted();
@@ -2804,6 +3126,7 @@
         this.turnFrontMesh.visible = false;
         this.turnBackMesh.visible = false;
         this.state = clamped;
+        this.focusSide = this._defaultFocus(1);
         TactileAudio.playPageFlip(0.2);
         await this._refreshVisiblePages();
         this._syncBookLayout();
@@ -2885,32 +3208,70 @@
         if (this.onStateChange) this.onStateChange();
       }
 
+      isSinglePageMode() {
+        const w = this.container.clientWidth || window.innerWidth;
+        const h = this.container.clientHeight || window.innerHeight;
+        return w / Math.max(1, h) < 0.68 && this.state > 0 && this.state < this.maxState;
+      }
+
+      _defaultFocus(dir) {
+        const sp = this.getSpreadPages(this.state);
+        if (dir > 0) return sp.left ? 'left' : 'right';
+        return sp.right ? 'right' : 'left';
+      }
+
+      // Reading cursor: on narrow screens "next" moves left page -> right page before turning the sheet
+      advance(dir) {
+        if (!this.isTurning && !this._finishing && this.isSinglePageMode()) {
+          const sp = this.getSpreadPages(this.state);
+          if (dir > 0 && this.focusSide === 'left' && sp.right) { this.focusSide = 'right'; this._notifyState(); return true; }
+          if (dir < 0 && this.focusSide === 'right' && sp.left) { this.focusSide = 'left'; this._notifyState(); return true; }
+        }
+        return this.startTurn(dir, false);
+      }
+
+      _measureInsets() {
+        const h = this.container.clientHeight || window.innerHeight;
+        const hdr = document.getElementById('brand-bar');
+        const dock = document.getElementById('bottom-dock');
+        let top = hdr ? hdr.getBoundingClientRect().bottom + 10 : 0;
+        let bottom = dock ? h - dock.getBoundingClientRect().top + 10 : 0;
+        const over = (top + bottom) / (h * 0.6);
+        if (over > 1) { top /= over; bottom /= over; }
+        this.uiInsets = { top: Math.max(0, top), bottom: Math.max(0, bottom) };
+      }
+
       _computeResponsiveDistance() {
         const w = this.container.clientWidth || window.innerWidth;
         const h = this.container.clientHeight || window.innerHeight;
         const aspect = w / Math.max(1, h);
-        const isClosed = this.state === 0 || this.state === this.maxState;
+        const isClosed = !this.isTurning && (this.state === 0 || this.state === this.maxState);
+        const single = this.isSinglePageMode();
 
-        const targetW = isClosed ? this.pageWidth * 1.38 : this.pageWidth * 2.28;
-        const targetH = this.pageHeight * 1.38;
+        const targetW = single ? this.pageWidth * 1.08 : (isClosed ? this.pageWidth * 1.14 : this.pageWidth * 2.1);
+        const targetH = this.pageHeight * 1.08;
 
         const vFov = THREE.MathUtils.degToRad(this.camera.fov);
         const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+        const usableH = Math.max(h * 0.4, h - this.uiInsets.top - this.uiInsets.bottom);
 
-        const distV = (targetH / 2) / Math.tan(vFov / 2);
+        const distV = (targetH / 2) / Math.tan(vFov / 2) * (h / usableH);
         const distH = (targetW / 2) / Math.tan(hFov / 2);
 
         const preset = this.cameraPresets[this.cameraPresetIndex];
-        const mobilePad = aspect < 0.85 ? 1.12 : (h < 500 ? 1.08 : 1.04);
-        return Math.max(distV, distH) * preset.distMul * mobilePad * this.zoomFactor;
+        return Math.max(distV, distH) * preset.distMul * this.zoomFactor;
       }
 
       resize() {
         const w = this.container.clientWidth || window.innerWidth;
         const h = this.container.clientHeight || window.innerHeight;
         this.camera.aspect = w / Math.max(1, h);
-        this.camera.updateProjectionMatrix();
         this.renderer.setSize(w, h);
+        this._measureInsets();
+        // Centre the book in the space between the header and the dock
+        this.camera.setViewOffset(w, h, 0, (this.uiInsets.bottom - this.uiInsets.top) / 2, w, h);
+        const single = this.isSinglePageMode();
+        if (single !== this._wasSingle) { this._wasSingle = single; this._notifyState(); }
       }
 
       _initPointerEvents() {
@@ -3114,9 +3475,9 @@
             } else if (this.state === this.maxState) {
               this.startTurn(-1, false);
             } else if (normX >= 0.5) {
-              this.startTurn(1, false);
+              this.advance(1);
             } else {
-              this.startTurn(-1, false);
+              this.advance(-1);
             }
           }
         };
@@ -3136,24 +3497,30 @@
         this.idleTime += clampedDt;
 
         // 1. Advance page / cover turn animation with smooth damped spring physics
-        if (this.isTurning && !this.isDraggingTurn) {
+        if (this.isTurning && !this.isDraggingTurn && !this._turnLoading && !this._finishing) {
           const isCover = this.turnType !== 'page';
-          const stiffness = isCover ? 22 : 30;
-          const damping = isCover ? 8.6 : 9.8;
+          const stiffness = isCover ? 24 : 34;
+          const damping = 2 * Math.sqrt(stiffness);
           const acc = (this.turnTarget - this.turnProgress) * stiffness - this.turnVelocity * damping;
           this.turnVelocity += acc * clampedDt;
           this.turnProgress = Math.max(0, Math.min(1, this.turnProgress + this.turnVelocity * clampedDt));
           this._syncBookLayout();
 
-          if (this.turnTarget === 1 && (this.turnProgress >= 0.994 || (this.turnProgress > 0.96 && Math.abs(this.turnVelocity) < 0.05))) {
+          if (this.turnTarget === 1 && (this.turnProgress >= 0.985 || (this.turnProgress > 0.96 && Math.abs(this.turnVelocity) < 0.08))) {
             this.turnProgress = 1;
             this.turnVelocity = 0;
             this._finishTurn(true);
-          } else if (this.turnTarget === 0 && (this.turnProgress <= 0.006 || (this.turnProgress < 0.04 && Math.abs(this.turnVelocity) < 0.05))) {
+          } else if (this.turnTarget === 0 && (this.turnProgress <= 0.015 || (this.turnProgress < 0.04 && Math.abs(this.turnVelocity) < 0.08))) {
             this.turnProgress = 0;
             this.turnVelocity = 0;
             this._finishTurn(false);
           }
+        }
+
+        if (this._landing) {
+          this.landPhase = Math.min(1, this.landPhase + clampedDt / this._landDuration);
+          this._syncBookLayout();
+          if (this.landPhase >= 1) this._skipLanding();
         }
 
         // 2. Smooth hover corner-peel & cover whisper-lift affordances
@@ -3245,14 +3612,17 @@
         this.parallaxX += (this.parallaxTargetX - this.parallaxX) * (1 - Math.exp(-clampedDt * 4.5));
         this.parallaxY += (this.parallaxTargetY - this.parallaxY) * (1 - Math.exp(-clampedDt * 4.5));
 
-        const dist = this._computeResponsiveDistance();
-        const aspect = (this.container.clientWidth || window.innerWidth) / Math.max(1, this.container.clientHeight || window.innerHeight);
-        // Slightly lift look target in portrait so floating dock never overlaps the bottom edge of the book
-        this.camLookTarget.set(0, 0.22, aspect < 0.85 ? 0.25 : 0.12);
+        const rawDist = this._computeResponsiveDistance();
+        if (!this._smoothDist) this._smoothDist = rawDist;
+        this._smoothDist += (rawDist - this._smoothDist) * (1 - Math.exp(-clampedDt * 5.5));
+        const dist = this._smoothDist;
+        const par = this.cameraPresets[this.cameraPresetIndex].parallax;
+        const focusX = this.isSinglePageMode() ? (this.focusSide === 'left' ? -0.5 : 0.5) * this.pageWidth : 0;
+        this.camLookTarget.set(focusX, 0.2, 0);
         this.camCurrentLook.lerp(this.camLookTarget, 1 - Math.exp(-clampedDt * 6.5));
 
-        const effPolar = Math.max(0.05, Math.min(1.24, this.camPolar + this.parallaxY));
-        const effAzim = this.camAzim + this.parallaxX;
+        const effPolar = Math.max(0.05, Math.min(1.24, this.camPolar + this.parallaxY * par));
+        const effAzim = this.camAzim + this.parallaxX * par;
         const sinP = Math.sin(effPolar);
         const cosP = Math.cos(effPolar);
         this.camera.position.set(
@@ -3336,17 +3706,23 @@
         }, 2600);
       }
 
-      // Dynamic pointer-tracking Liquid Glass specular highlight across all glass surfaces
+      // Pointer-tracking specular highlight: batched per frame, closed panels skipped
       const glassSurfaces = document.querySelectorAll('.liquid-glass, .liquid-pill');
+      let glowFrame = 0, glowX = 0, glowY = 0;
+      function paintGlow() {
+        glowFrame = 0;
+        glassSurfaces.forEach((el) => {
+          if (el.closest('.liquid-popover:not(.is-open), .liquid-modal-backdrop:not(.is-open)')) return;
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          el.style.setProperty('--mx', `${(glowX - r.left).toFixed(1)}px`);
+          el.style.setProperty('--my', `${(glowY - r.top).toFixed(1)}px`);
+        });
+      }
       window.addEventListener('pointermove', (e) => {
         if (e.pointerType === 'touch') return;
-        for (let i = 0; i < glassSurfaces.length; i++) {
-          const el = glassSurfaces[i];
-          const rect = el.getBoundingClientRect();
-          if (rect.width === 0 || rect.height === 0) continue;
-          el.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
-          el.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
-        }
+        glowX = e.clientX; glowY = e.clientY;
+        if (!glowFrame) glowFrame = requestAnimationFrame(paintGlow);
       }, { passive: true });
 
       function closeAllPopovers(except = null) {
@@ -3372,7 +3748,26 @@
         }
       });
 
+      document.querySelectorAll('button[title]').forEach((b) => {
+        if (!b.hasAttribute('aria-label')) b.setAttribute('aria-label', b.title);
+      });
+      [[thumbDrawer, btnThumbs], [ambientPopover, btnAmbient], [bookmarkDrawer, btnBookmark], [coffeeModal, btnCoffee]].forEach(([panel, btn]) => {
+        const sync = () => btn.setAttribute('aria-expanded', String(panel.classList.contains('is-open')));
+        sync();
+        new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['class'] });
+      });
+
+      if (typeof THREE === 'undefined') {
+        container.innerHTML = '<p style="position:absolute;inset:0;display:grid;place-items:center;padding:2rem;text-align:center;color:#d6d3d1">BookSIM couldn’t load its 3D library. Check your connection and reload the page.</p>';
+        return;
+      }
       const engine = new TactileBookEngine(container);
+
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => engine.resize());
+        ro.observe(document.getElementById('brand-bar'));
+        ro.observe(document.getElementById('dock-inner'));
+      }
 
       engine.onFirstInteraction = () => {
         interactionHint.classList.add('opacity-0', '-translate-y-1.5');
@@ -3397,12 +3792,12 @@
         iconBmOutline.classList.toggle('hidden', isMarked);
         iconBmFilled.classList.toggle('hidden', !isMarked);
         bookmarkDot.classList.toggle('hidden', list.length === 0 || isMarked);
-        btnToggleBmLabel.textContent = isMarked ? 'Remove Bookmark Here' : `Bookmark ${getCurrentSpreadLabel()}`;
+        btnToggleBmLabel.textContent = isMarked ? 'Remove bookmark' : `Bookmark ${getCurrentSpreadLabel()}`;
         engine.setBookmarkedVisual(isMarked);
 
         bookmarkList.innerHTML = '';
         if (list.length === 0) {
-          bookmarkList.innerHTML = '<p class="py-3 text-center text-[11px] text-stone-400">No bookmarks yet for this book.</p>';
+          bookmarkList.innerHTML = '<p class="py-3 text-center text-[11px] text-stone-400">No bookmarks yet. Press B to add one.</p>';
           return;
         }
 
@@ -3411,7 +3806,7 @@
           row.className = 'flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs';
           row.innerHTML = `
             <button type="button" class="flex-1 text-left font-medium text-stone-200 hover:text-amber-300 transition">${bm.label}</button>
-            <button type="button" class="del-bm rounded-lg p-1 text-stone-400 hover:bg-white/10 hover:text-rose-400" title="Remove">&times;</button>
+            <button type="button" class="del-bm rounded-lg p-1 text-stone-400 hover:bg-white/10 hover:text-rose-400" title="Remove bookmark" aria-label="Remove bookmark">&times;</button>
           `;
           row.querySelector('button').addEventListener('click', () => {
             engine.jumpToState(bm.stateIndex);
@@ -3436,21 +3831,31 @@
       function updateUI() {
         if (!engine.provider) return;
         const label = getCurrentSpreadLabel();
-        pageStatus.textContent = label.replace('Front ', '').replace('Back ', '');
+        let shown = label.replace('Front ', '').replace('Back ', '');
+        if (engine.isSinglePageMode()) {
+          const sp = engine.getSpreadPages(engine.state);
+          const n = engine.focusSide === 'left' ? sp.left : sp.right;
+          if (n) shown = `Page ${n}`;
+        }
+        pageStatus.textContent = shown;
         btnPrev.disabled = engine.state <= 0;
         btnNext.disabled = engine.state >= engine.maxState;
 
         const pct = engine.maxState > 0 ? (engine.state / engine.maxState) * 100 : 0;
         progressBar.style.width = `${pct.toFixed(1)}%`;
+        progressBar.parentElement.setAttribute('aria-valuenow', Math.round(pct));
 
         renderBookmarkList();
       }
 
       engine.onStateChange = updateUI;
 
+      let thumbRun = 0;
       async function buildThumbnails(provider) {
+        const run = ++thumbRun;
+        let queue = Promise.resolve();
         bookTitleLabel.textContent = provider.title;
-        bookMetaLabel.textContent = `${provider.pageCount} pages • Click any page to jump`;
+        bookMetaLabel.textContent = `${provider.pageCount} pages. Select one to jump to it.`;
         thumbGrid.innerHTML = '';
 
         const limit = Math.min(provider.pageCount, 48);
@@ -3471,18 +3876,17 @@
           thumbGrid.appendChild(btn);
 
           // Lazy render thumbnail image
-          provider.getThumbnailDataUrl(p).then((url) => {
+          btn.setAttribute('aria-label', p === 1 ? 'Go to cover' : `Go to page ${p}`);
+          queue = queue.then(() => run !== thumbRun ? null : provider.getThumbnailDataUrl(p).then((url) => {
             const box = btn.querySelector('div');
-            if (box) {
-              box.innerHTML = `<img src="${url}" alt="Page ${p}" class="h-full w-full object-cover" />`;
-            }
-          }).catch(() => {});
+            if (box && run === thumbRun) box.innerHTML = `<img src="${url}" alt="" class="h-full w-full object-cover" />`;
+          })).catch(() => {});
         }
       }
 
       async function loadPdfFile(file) {
         if (!file || !file.name.toLowerCase().endsWith('.pdf')) {
-          showToast('Please select a valid .pdf file');
+          showToast('That file isn’t a PDF. Choose a .pdf file.');
           return;
         }
         try {
@@ -3496,7 +3900,7 @@
           showToast(`Bound "${provider.title}" (${provider.pageCount} pages)`);
         } catch (err) {
           console.error(err);
-          showToast('Could not read that PDF file');
+          showToast('Couldn’t open that PDF. It may be damaged or password-protected.');
         }
       }
 
@@ -3509,8 +3913,8 @@
         }
       });
 
-      btnPrev.addEventListener('click', () => engine.startTurn(-1, false));
-      btnNext.addEventListener('click', () => engine.startTurn(1, false));
+      btnPrev.addEventListener('click', () => engine.advance(-1, false));
+      btnNext.addEventListener('click', () => engine.advance(1, false));
 
       btnCamera.addEventListener('click', () => {
         const name = engine.cycleCameraPreset();
@@ -3524,7 +3928,7 @@
       btnTheme.addEventListener('click', () => {
         const t = engine.cycleTheme();
         document.body.dataset.theme = t.id;
-        themeIcon.textContent = t.icon;
+        themeIcon.dataset.theme = t.id;
         themeLabel.textContent = t.name;
         showToast(`Desk Atmosphere: ${t.name}`);
       });
@@ -3566,6 +3970,16 @@
         });
       });
 
+      const syncAmbientUI = (mode) => ambientOpts.forEach((b) => {
+        const on = b.dataset.ambient === mode;
+        b.setAttribute('aria-pressed', String(on));
+        b.classList.toggle('border-amber-400/70', on);
+        b.classList.toggle('bg-amber-500/20', on);
+        b.classList.toggle('text-amber-200', on);
+      });
+      ambientOpts.forEach((b) => b.addEventListener('click', () => syncAmbientUI(b.dataset.ambient)));
+      syncAmbientUI('off');
+
       ambientVolume.addEventListener('input', (e) => {
         const val = Number(e.target.value);
         ambientVolLabel.textContent = `${val}%`;
@@ -3582,13 +3996,17 @@
 
       // Keyboard navigation
       window.addEventListener('keydown', (e) => {
-        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (e.key === ' ' && (tag === 'BUTTON' || tag === 'A')) return;
+        if (coffeeModal.classList.contains('is-open') && e.key !== 'Escape') return;
         if (e.key === 'ArrowRight' || e.key === ' ') {
           e.preventDefault();
-          engine.startTurn(1, false);
+          engine.advance(1, false);
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
-          engine.startTurn(-1, false);
+          engine.advance(-1, false);
         } else if (e.key === 'b' || e.key === 'B') {
           toggleCurrentBookmark();
         } else if (e.key === '+' || e.key === '=') {
@@ -3602,7 +4020,9 @@
 
       // Drag-and-drop PDF onto desk
       let dragDepth = 0;
+      const hasFiles = (e) => !!(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
       window.addEventListener('dragenter', (e) => {
+        if (!hasFiles(e)) return;
         e.preventDefault();
         dragDepth++;
         dropOverlay.classList.remove('hidden');
