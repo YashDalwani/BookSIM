@@ -335,6 +335,391 @@
     .theme-dot[data-theme="sunlit"] { --dot: #fde68a; }
     .theme-dot[data-theme="midnight"] { --dot: #7f95d9; }
 
+
+    /* =====================================================================
+     * 3D LIBRARY SPACE — LIQUID GLASS HUD & FLOATING INSPECTOR
+     * ===================================================================== */
+    #bottom-dock {
+      transition:
+        opacity 0.42s var(--spring-ease),
+        transform 0.52s var(--spring-ease),
+        filter 0.36s var(--spring-ease),
+        visibility 0.42s;
+    }
+
+    body.in-library #bottom-dock {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, 28px) scale(0.96);
+      filter: blur(6px);
+    }
+
+    body.in-library #interaction-hint {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .min-w-0 { min-width: 0px; }
+    .text-\[10\.5px\] { font-size: 10.5px; }
+
+    /* Dock Library Count Badge */
+    .lib-dock-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.15rem;
+      height: 1.15rem;
+      padding: 0 0.3rem;
+      border-radius: 9999px;
+      background: rgba(245, 185, 82, 0.2);
+      border: 1px solid rgba(245, 185, 82, 0.38);
+      font-size: 10px;
+      font-weight: 600;
+      color: #fde68a;
+      line-height: 1;
+    }
+
+    /* Floating Library Bottom Bar */
+    #library-hud {
+      position: fixed;
+      left: 50%;
+      bottom: max(0.85rem, env(safe-area-inset-bottom));
+      z-index: 30;
+      max-width: 96vw;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, 26px) scale(0.95);
+      filter: blur(8px);
+      transition:
+        opacity 0.42s var(--spring-ease),
+        transform 0.54s var(--spring-ease),
+        filter 0.36s var(--spring-ease),
+        visibility 0.42s;
+    }
+
+    body.in-library #library-hud {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+      filter: blur(0px);
+    }
+
+    .lib-hud-inner {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      border-radius: 24px;
+      padding: 0.42rem 0.6rem;
+      max-width: 96vw;
+      overflow-x: auto;
+    }
+
+    .lib-hud-divider {
+      width: 1px;
+      height: 1.1rem;
+      background: rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+      margin: 0 0.1rem;
+    }
+
+    .lib-hud-meta {
+      display: flex;
+      flex-direction: column;
+      padding: 0 0.35rem;
+      flex-shrink: 0;
+      line-height: 1.15;
+    }
+
+    .lib-hud-meta-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fef3c7;
+    }
+
+    .lib-hud-meta-sub {
+      font-size: 10px;
+      color: rgba(214, 211, 209, 0.72);
+    }
+
+    .lib-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .lib-search-wrap.is-hidden {
+      display: none;
+    }
+
+    .lib-search-icon {
+      position: absolute;
+      left: 0.62rem;
+      width: 0.8rem;
+      height: 0.8rem;
+      color: rgba(214, 211, 209, 0.56);
+      pointer-events: none;
+    }
+
+    .lib-search-input {
+      width: 8.6rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.34rem 0.7rem 0.34rem 1.85rem;
+      font-size: 11px;
+      color: #f5f5f4;
+      outline: none;
+      transition: border-color 0.25s ease, background-color 0.25s ease, width 0.32s var(--spring-ease);
+    }
+
+    .lib-search-input::placeholder {
+      color: rgba(214, 211, 209, 0.48);
+    }
+
+    .lib-search-input:focus {
+      width: 10.8rem;
+      border-color: var(--glass-accent);
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    /* Hover Whisper Pill (appears when hovering a 3D spine on the shelf) */
+    #library-hover-pill {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(0.85rem, env(safe-area-inset-bottom)) + 4.2rem);
+      z-index: 28;
+      max-width: min(92vw, 30rem);
+      border-radius: 9999px;
+      padding: 0.42rem 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 11.5px;
+      color: #f5f5f4;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, 10px) scale(0.95);
+      filter: blur(4px);
+      transition:
+        opacity 0.24s var(--spring-ease),
+        transform 0.32s var(--spring-ease),
+        filter 0.24s ease,
+        visibility 0.24s;
+    }
+
+    #library-hover-pill.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0) scale(1);
+      filter: blur(0px);
+    }
+
+    .lib-hover-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--glass-accent);
+      box-shadow: 0 0 8px var(--glass-accent-glow);
+      flex-shrink: 0;
+    }
+
+    /* Held Book Floating Inspector Card (appears when a 3D book is picked up) */
+    #library-inspector {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(0.85rem, env(safe-area-inset-bottom)) + 4.35rem);
+      z-index: 32;
+      width: min(92vw, 29rem);
+      border-radius: 24px;
+      padding: 0.85rem 1rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, 18px) scale(0.94);
+      filter: blur(8px);
+      transition:
+        opacity 0.32s var(--spring-ease),
+        transform 0.44s var(--spring-ease),
+        filter 0.32s var(--spring-ease),
+        visibility 0.32s;
+    }
+
+    #library-inspector.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+      filter: blur(0px);
+    }
+
+    .lib-insp-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .lib-insp-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #fef3c7;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lib-insp-sub {
+      font-size: 11px;
+      color: rgba(214, 211, 209, 0.78);
+      margin-top: 0.15rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .lib-ondesk-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 9999px;
+      background: rgba(245, 185, 82, 0.18);
+      border: 1px solid rgba(245, 185, 82, 0.45);
+      font-size: 9.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #fde68a;
+    }
+
+    .lib-insp-progress {
+      height: 3px;
+      width: 100%;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-bottom: 0.72rem;
+    }
+
+    .lib-insp-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .lib-insp-primary {
+      flex: 1 1 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      border-radius: 14px;
+      padding: 0.52rem 0.9rem;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0c0a09;
+    }
+
+    .lib-insp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.28rem;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.48rem 0.68rem;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #e7e5e4;
+    }
+
+    .lib-insp-btn:disabled {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .lib-insp-remove {
+      border-color: rgba(251, 113, 133, 0.25);
+      color: rgba(253, 164, 175, 0.9);
+    }
+
+    .lib-insp-remove:hover {
+      background: rgba(225, 29, 72, 0.25);
+      border-color: rgba(251, 113, 133, 0.6);
+      color: #fff;
+    }
+
+    .lib-insp-remove.is-confirming {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.95), rgba(190, 18, 60, 0.95));
+      border-color: rgba(253, 164, 175, 0.7);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Subtle top floating hint when inside the 3D library */
+    #library-space-hint {
+      position: fixed;
+      top: 4rem;
+      left: 50%;
+      z-index: 20;
+      max-width: 92vw;
+      border-radius: 9999px;
+      padding: 0.35rem 0.95rem;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      color: rgba(231, 229, 228, 0.9);
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, -6px);
+      transition: opacity 0.45s var(--spring-ease), transform 0.45s var(--spring-ease), visibility 0.45s;
+    }
+
+    body.in-library #library-space-hint.is-shown {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+    }
+
+    @media (min-width: 640px) {
+      #library-space-hint {
+        top: 1.25rem;
+      }
+    }
+
+    @media (max-height: 500px) {
+      #library-hud {
+        bottom: max(0.35rem, env(safe-area-inset-bottom));
+      }
+      #library-inspector {
+        bottom: calc(max(0.35rem, env(safe-area-inset-bottom)) + 3.4rem);
+        padding: 0.6rem 0.8rem;
+      }
+      #library-hover-pill {
+        bottom: calc(max(0.35rem, env(safe-area-inset-bottom)) + 3.35rem);
+      }
+      #library-space-hint {
+        top: 0.45rem;
+        font-size: 10px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .liquid-popover, .liquid-modal-backdrop, .liquid-modal-card, .liquid-btn, .liquid-cta, .liquid-progress {
         transition-duration: 0.01ms !important;
@@ -551,7 +936,7 @@ a{color:inherit;text-decoration:inherit}
   <div id="canvas-container"></div>
 
   <!-- Hidden Local PDF File Input -->
-  <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" class="hidden" />
+  <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" multiple class="hidden" />
 
   <!-- Minimal Atmospheric Brand Header & CTA (Liquid Glass Pills) -->
   <header id="brand-bar" class="pointer-events-none fixed top-3.5 inset-x-3.5 sm:top-5 sm:inset-x-6 z-20 flex items-center justify-between gap-3">
@@ -603,19 +988,33 @@ a{color:inherit;text-decoration:inherit}
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
       </div>
-      <p class="text-base font-semibold text-stone-100">Drop a PDF to start reading</p>
-      <p class="text-xs text-stone-300/80">It stays on your device. Page 1 becomes the front cover.</p>
+      <p class="text-base font-semibold text-stone-100">Drop PDFs onto your shelf</p>
+      <p class="text-xs text-stone-300/80">Bound in 3D and saved locally on your device.</p>
     </div>
   </div>
 
   <!-- Slide-Up Thumbnail Drawer (Liquid Glass) -->
   <aside id="thumb-drawer" class="liquid-glass liquid-popover popover-dock fixed left-1/2 z-30 w-[92vw] max-w-2xl rounded-[24px] p-3.5">
-    <div class="mb-2.5 flex items-center justify-between px-1">
-      <div>
-        <h3 id="book-title-label" class="text-xs font-semibold text-stone-100">The Art of Paper &amp; Light</h3>
+    <div class="mb-2.5 flex items-center justify-between gap-2 px-1">
+      <div class="flex-1 overflow-hidden">
+        <h3 id="book-title-label" class="truncate text-xs font-semibold text-stone-100">The Art of Paper &amp; Light</h3>
         <p id="book-meta-label" class="text-[11px] text-stone-300/75">10 pages. Select one to jump to it.</p>
       </div>
-      <button id="btn-close-thumbs" type="button" class="liquid-btn rounded-xl p-1.5 text-stone-300 hover:text-white" title="Close">
+      <form id="page-jump-form" class="flex shrink-0 items-center gap-1">
+        <input
+          id="page-jump-input"
+          type="number"
+          min="1"
+          placeholder="Page #"
+          aria-label="Jump to page number"
+          class="w-16 rounded-xl border border-white/12 bg-white/5 px-2.5 py-1.5 text-xs text-stone-100"
+          style="outline:none"
+        />
+        <button type="submit" class="liquid-btn rounded-xl border border-white/12 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-amber-200 hover:text-amber-100">
+          Go
+        </button>
+      </form>
+      <button id="btn-close-thumbs" type="button" class="liquid-btn shrink-0 rounded-xl p-1.5 text-stone-300 hover:text-white" title="Close">
         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
@@ -684,6 +1083,100 @@ a{color:inherit;text-decoration:inherit}
     <div id="bookmark-list" class="thumb-scroll flex max-h-44 flex-col gap-1.5 overflow-y-auto"></div>
   </aside>
 
+  <!-- Subtle Floating Hint inside 3D Library -->
+  <div id="library-space-hint" class="liquid-pill">
+    Click a book to pick it up. Drag to turn it in your hand or pan the shelves.
+  </div>
+
+  <!-- Compact Hover Tooltip when glancing over 3D spines -->
+  <div id="library-hover-pill" class="liquid-pill" aria-live="polite">
+    <span class="lib-hover-dot" aria-hidden="true"></span>
+    <span id="library-hover-title" class="truncate font-semibold text-amber-100"></span>
+    <span id="library-hover-sub" class="shrink-0 text-[10.5px] text-stone-300/80"></span>
+  </div>
+
+  <!-- Held 3D Book Floating Inspector Card (Liquid Glass) -->
+  <section id="library-inspector" class="liquid-glass" aria-label="Selected book actions">
+    <div class="lib-insp-head">
+      <div class="min-w-0 flex-1">
+        <h3 id="lib-insp-title" class="lib-insp-title">Book Title</h3>
+        <div class="lib-insp-sub">
+          <span id="lib-insp-meta">10 pages · Cover</span>
+          <span id="lib-insp-ondesk" class="lib-ondesk-chip hidden">On Desk</span>
+        </div>
+      </div>
+      <button id="btn-insp-putback" type="button" class="liquid-btn shrink-0 rounded-xl p-1.5 text-stone-300 hover:text-white" title="Put book back on shelf">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="lib-insp-progress" aria-hidden="true">
+      <div id="lib-insp-progress-fill" class="liquid-progress h-full w-0 rounded-full"></div>
+    </div>
+
+    <div class="lib-insp-actions">
+      <button id="btn-insp-read" type="button" class="liquid-cta lib-insp-primary">
+        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span id="btn-insp-read-label">Carry to Desk</span>
+      </button>
+
+      <button id="btn-insp-shift-left" type="button" class="liquid-btn lib-insp-btn" title="Shift book left on shelf (Shift + ←)">
+        <span>&#8249;</span>
+        <span class="hidden sm:inline">Shift</span>
+      </button>
+      <button id="btn-insp-shift-right" type="button" class="liquid-btn lib-insp-btn" title="Shift book right on shelf (Shift + →)">
+        <span class="hidden sm:inline">Shift</span>
+        <span>&#8250;</span>
+      </button>
+
+      <button id="btn-insp-remove" type="button" class="liquid-btn lib-insp-btn lib-insp-remove hidden" title="Remove book from library">
+        Remove
+      </button>
+    </div>
+  </section>
+
+  <!-- Minimal Floating 3D Library Control Capsule -->
+  <nav id="library-hud" aria-label="3D Library controls">
+    <div class="liquid-glass lib-hud-inner no-scrollbar">
+      <button id="btn-back-to-desk" type="button" class="liquid-btn flex shrink-0 items-center gap-1.5 rounded-2xl border border-white/12 bg-white/5 px-3 py-1.5 text-xs font-medium text-stone-100 hover:text-white" title="Return to reading desk (Esc or L)">
+        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Desk</span>
+      </button>
+
+      <div class="lib-hud-divider"></div>
+
+      <div class="lib-hud-meta">
+        <span class="lib-hud-meta-title">Library</span>
+        <span id="library-meta-label" class="lib-hud-meta-sub">1 volume · Saved locally</span>
+      </div>
+
+      <div id="lib-search-wrap" class="lib-search-wrap is-hidden">
+        <svg class="lib-search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 110-15 7.5 7.5 0 010 15z" />
+        </svg>
+        <input id="lib-search-input" type="search" placeholder="Find book…" aria-label="Find book on shelf" class="lib-search-input" />
+      </div>
+
+      <button id="btn-lib-add" type="button" class="liquid-cta flex shrink-0 items-center gap-1.5 rounded-2xl px-3 py-1.5 text-xs font-semibold text-stone-950" title="Add PDFs to your 3D library">
+        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span class="hidden sm:inline">Add PDFs</span>
+        <span class="sm:hidden">Add</span>
+      </button>
+
+      <button id="btn-lib-theme" type="button" class="liquid-btn flex shrink-0 items-center gap-1.5 rounded-xl p-2 sm:px-2.5 sm:py-1.5 text-xs font-medium text-amber-200" title="Cycle study atmosphere">
+        <span id="lib-theme-icon" class="theme-dot" data-theme="warm" aria-hidden="true"></span>
+      </button>
+    </div>
+  </nav>
+
   <!-- Whisper-Quiet Minimal Floating Bottom Dock (Liquid Glass Capsule) -->
   <footer id="bottom-dock" class="fixed left-1/2 z-30 -translate-x-1/2 max-w-[96vw]">
     <div id="dock-inner" class="liquid-glass flex flex-col gap-1.5 rounded-[24px] px-2.5 py-2 sm:px-3 sm:py-2">
@@ -694,12 +1187,23 @@ a{color:inherit;text-decoration:inherit}
 
       <div class="no-scrollbar flex items-center gap-0.5 overflow-x-auto sm:gap-1.5">
         <!-- Upload PDF -->
-        <button id="btn-upload" type="button" class="liquid-cta flex shrink-0 items-center gap-1.5 rounded-2xl px-3 py-2 sm:py-1.5 text-xs font-semibold text-stone-950" title="Open a PDF from your device">
+        <button id="btn-upload" type="button" class="liquid-cta flex shrink-0 items-center gap-1.5 rounded-2xl px-3 py-2 sm:py-1.5 text-xs font-semibold text-stone-950" title="Add PDFs from your device">
           <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
-          <span class="hidden sm:inline">Open PDF</span>
-          <span class="sm:hidden">Open</span>
+          <span class="hidden sm:inline">Add PDF</span>
+          <span class="sm:hidden">Add</span>
+        </button>
+
+        <!-- Enter 3D Library Room -->
+        <button id="btn-library" type="button" class="liquid-btn flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-2 sm:py-1.5 text-xs font-medium text-amber-100 hover:text-white" title="Walk to 3D Library (Press L)">
+          <svg class="h-4 w-4 sm:h-3.5 sm:w-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 016.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
+            <path d="M8 7h8M8 11h6" />
+          </svg>
+          <span class="hidden sm:inline">Library</span>
+          <span id="library-count-badge" class="lib-dock-badge">1</span>
         </button>
 
         <div class="mx-0.5 h-4 w-px shrink-0 bg-white/15"></div>
@@ -1179,6 +1683,375 @@ a{color:inherit;text-decoration:inherit}
           const list = Array.isArray(all[bookId]) ? all[bookId] : [];
           all[bookId] = list.filter((b) => b.stateIndex !== stateIndex);
           saveAll(all);
+        },
+        clearBook(bookId) {
+          const all = loadAll();
+          if (bookId in all) {
+            delete all[bookId];
+            saveAll(all);
+          }
+        }
+      };
+    })();
+
+    /* =========================================================================
+     * 3B. PERSISTENT LIBRARY MANAGER (localStorage Catalog + IndexedDB PDFs)
+     * ========================================================================= */
+    const LibraryStore = (() => {
+      const META_KEY = 'booksim_library_meta_v1';
+      const FALLBACK_PREFIX = 'booksim_pdf_b64_';
+      const DB_NAME = 'booksim_library_db_v1';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'pdfs';
+      const DEMO_ID = 'demo_art_of_paper_and_light';
+
+      let dbPromise = null;
+      const memoryBlobs = new Map();
+      const coverCache = new Map();
+
+      function defaultDemoEntry() {
+        return {
+          id: DEMO_ID,
+          title: 'The Art of Paper & Light',
+          fileName: 'The Art of Paper & Light',
+          pageCount: 10,
+          sizeBytes: 0,
+          addedAt: 0,
+          lastOpenedAt: 0,
+          lastState: 0,
+          maxState: 6,
+          isDemo: true
+        };
+      }
+
+      function readMeta() {
+        try {
+          const raw = localStorage.getItem(META_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.books)) {
+              const books = parsed.books.filter((b) => b && typeof b.id === 'string');
+              if (!books.some((b) => b.id === DEMO_ID)) books.push(defaultDemoEntry());
+              return {
+                activeId: typeof parsed.activeId === 'string' ? parsed.activeId : DEMO_ID,
+                books
+              };
+            }
+          }
+        } catch (_) {}
+        return { activeId: DEMO_ID, books: [defaultDemoEntry()] };
+      }
+
+      function writeMeta(meta) {
+        try {
+          localStorage.setItem(META_KEY, JSON.stringify(meta));
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function openDB() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve) => {
+          if (typeof indexedDB === 'undefined') { resolve(null); return; }
+          try {
+            const req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+        return dbPromise;
+      }
+
+      function arrayBufferToBase64(buf) {
+        const bytes = new Uint8Array(buf);
+        const chunk = 0x8000;
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+      }
+
+      function base64ToArrayBuffer(b64) {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return bytes.buffer;
+      }
+
+      async function putRecord(record) {
+        memoryBlobs.set(record.id, {
+          buffer: record.buffer ? record.buffer.slice(0) : null,
+          coverUrl: record.coverUrl || ''
+        });
+        if (record.coverUrl) coverCache.set(record.id, record.coverUrl);
+
+        const db = await openDB();
+        if (db) {
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(STORE_NAME, 'readwrite');
+              tx.objectStore(STORE_NAME).put({
+                id: record.id,
+                buffer: record.buffer ? record.buffer.slice(0) : null,
+                coverUrl: record.coverUrl || ''
+              });
+              tx.oncomplete = () => resolve({ persisted: true, backend: 'indexeddb' });
+              tx.onerror = () => resolve({ persisted: false, backend: 'memory' });
+              tx.onabort = () => resolve({ persisted: false, backend: 'memory' });
+            } catch (_) {
+              resolve({ persisted: false, backend: 'memory' });
+            }
+          });
+        }
+
+        if (record.buffer && record.buffer.byteLength <= 2.2 * 1024 * 1024) {
+          try {
+            localStorage.setItem(
+              FALLBACK_PREFIX + record.id,
+              JSON.stringify({
+                b64: arrayBufferToBase64(record.buffer),
+                coverUrl: record.coverUrl || ''
+              })
+            );
+            return { persisted: true, backend: 'localstorage' };
+          } catch (_) {}
+        }
+        return { persisted: false, backend: 'memory' };
+      }
+
+      async function getRecord(id) {
+        if (memoryBlobs.has(id)) {
+          const hit = memoryBlobs.get(id);
+          return {
+            id,
+            buffer: hit.buffer ? hit.buffer.slice(0) : null,
+            coverUrl: hit.coverUrl || coverCache.get(id) || ''
+          };
+        }
+        const db = await openDB();
+        if (db) {
+          const rec = await new Promise((resolve) => {
+            try {
+              const tx = db.transaction(STORE_NAME, 'readonly');
+              const req = tx.objectStore(STORE_NAME).get(id);
+              req.onsuccess = () => resolve(req.result || null);
+              req.onerror = () => resolve(null);
+            } catch (_) {
+              resolve(null);
+            }
+          });
+          if (rec) {
+            if (rec.coverUrl) coverCache.set(id, rec.coverUrl);
+            return {
+              id,
+              buffer: rec.buffer ? rec.buffer.slice(0) : null,
+              coverUrl: rec.coverUrl || ''
+            };
+          }
+        }
+        try {
+          const raw = localStorage.getItem(FALLBACK_PREFIX + id);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed.coverUrl) coverCache.set(id, parsed.coverUrl);
+            return {
+              id,
+              buffer: parsed.b64 ? base64ToArrayBuffer(parsed.b64) : null,
+              coverUrl: parsed.coverUrl || ''
+            };
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      async function deleteRecord(id) {
+        memoryBlobs.delete(id);
+        coverCache.delete(id);
+        try { localStorage.removeItem(FALLBACK_PREFIX + id); } catch (_) {}
+        const db = await openDB();
+        if (!db) return;
+        await new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).delete(id);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (_) {
+            resolve();
+          }
+        });
+      }
+
+      async function getAllStoredIds() {
+        const ids = new Set(memoryBlobs.keys());
+        const db = await openDB();
+        if (db) {
+          await new Promise((resolve) => {
+            try {
+              const tx = db.transaction(STORE_NAME, 'readonly');
+              const req = tx.objectStore(STORE_NAME).getAllKeys();
+              req.onsuccess = () => {
+                (req.result || []).forEach((k) => ids.add(String(k)));
+                resolve();
+              };
+              req.onerror = () => resolve();
+            } catch (_) {
+              resolve();
+            }
+          });
+        }
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(FALLBACK_PREFIX)) {
+              ids.add(k.slice(FALLBACK_PREFIX.length));
+            }
+          }
+        } catch (_) {}
+        return ids;
+      }
+
+      let meta = readMeta();
+
+      return {
+        DEMO_ID,
+
+        async init() {
+          meta = readMeta();
+          const storedIds = await getAllStoredIds();
+          const validBooks = meta.books.filter((b) => b.isDemo || storedIds.has(b.id));
+          if (!validBooks.some((b) => b.id === DEMO_ID)) {
+            validBooks.push(defaultDemoEntry());
+          }
+          meta.books = validBooks;
+          if (!meta.books.some((b) => b.id === meta.activeId)) {
+            meta.activeId = meta.books[0] ? meta.books[0].id : DEMO_ID;
+          }
+          writeMeta(meta);
+          return this.getBooks();
+        },
+
+        getBooks() {
+          return meta.books.slice();
+        },
+
+        getBook(id) {
+          return meta.books.find((b) => b.id === id) || null;
+        },
+
+        getActiveId() {
+          return meta.activeId;
+        },
+
+        setActiveId(id) {
+          const target = meta.books.find((b) => b.id === id);
+          if (!target) return;
+          meta.activeId = id;
+          target.lastOpenedAt = Date.now();
+          writeMeta(meta);
+        },
+
+        findDuplicate(fileName, sizeBytes) {
+          const lower = (fileName || '').toLowerCase();
+          return meta.books.find(
+            (b) => !b.isDemo && (b.fileName || '').toLowerCase() === lower && b.sizeBytes === sizeBytes
+          ) || null;
+        },
+
+        async addBook({ id, title, fileName, pageCount, sizeBytes, maxState, buffer, coverUrl }) {
+          const entry = {
+            id,
+            title,
+            fileName,
+            pageCount,
+            sizeBytes: sizeBytes || (buffer ? buffer.byteLength : 0),
+            addedAt: Date.now(),
+            lastOpenedAt: Date.now(),
+            lastState: 0,
+            maxState: maxState || Math.ceil((Math.max(1, pageCount - 1) + 1) / 2) + 1,
+            isDemo: false
+          };
+          const result = await putRecord({ id, buffer, coverUrl });
+          meta.books.unshift(entry);
+          writeMeta(meta);
+          return { entry, persisted: result.persisted };
+        },
+
+        async getPdfBuffer(id) {
+          const rec = await getRecord(id);
+          return rec && rec.buffer ? rec.buffer : null;
+        },
+
+        async getCoverUrl(id) {
+          if (coverCache.has(id)) return coverCache.get(id);
+          const rec = await getRecord(id);
+          return rec && rec.coverUrl ? rec.coverUrl : '';
+        },
+
+        setCachedCover(id, url) {
+          if (url) coverCache.set(id, url);
+        },
+
+        async updateCoverUrl(id, coverUrl) {
+          if (!id || !coverUrl) return;
+          coverCache.set(id, coverUrl);
+          if (id === DEMO_ID) return;
+          const rec = await getRecord(id);
+          if (rec && rec.buffer) {
+            await putRecord({ id, buffer: rec.buffer, coverUrl });
+          }
+        },
+
+        updateProgress(id, lastState, maxState) {
+          const book = meta.books.find((b) => b.id === id);
+          if (!book) return;
+          if (book.lastState === lastState && (!maxState || book.maxState === maxState)) return;
+          book.lastState = Math.max(0, lastState);
+          if (maxState) book.maxState = maxState;
+          writeMeta(meta);
+        },
+
+        shiftBook(id, delta) {
+          const idx = meta.books.findIndex((b) => b.id === id);
+          if (idx < 0) return false;
+          const nextIdx = Math.max(0, Math.min(meta.books.length - 1, idx + delta));
+          if (nextIdx === idx) return false;
+          const [item] = meta.books.splice(idx, 1);
+          meta.books.splice(nextIdx, 0, item);
+          writeMeta(meta);
+          return true;
+        },
+
+        async removeBook(id) {
+          if (id === DEMO_ID) return null;
+          const idx = meta.books.findIndex((b) => b.id === id);
+          if (idx < 0) return null;
+          const [removed] = meta.books.splice(idx, 1);
+          let nextActiveId = meta.activeId;
+          if (meta.activeId === id) {
+            const fallback = meta.books[Math.min(idx, meta.books.length - 1)] || meta.books[0];
+            nextActiveId = fallback ? fallback.id : DEMO_ID;
+            meta.activeId = nextActiveId;
+          }
+          writeMeta(meta);
+          BookmarkStore.clearBook(id);
+          await deleteRecord(id);
+          return { removed, nextActiveId };
+        },
+
+        getTotalBytes() {
+          return meta.books.reduce((sum, b) => sum + (b.sizeBytes || 0), 0);
         }
       };
     })();
@@ -1505,6 +2378,349 @@ a{color:inherit;text-decoration:inherit}
       return tex;
     }
 
+
+    const BOOKBINDING_PALETTES = [
+      { base: '#1e2c36', deep: '#121b22', accent: '#e5c67b', cloth: 0x1b2833 }, // Midnight Slate & Gold
+      { base: '#4a1d24', deep: '#2d0f15', accent: '#e8c882', cloth: 0x3d161d }, // Oxblood Burgundy
+      { base: '#1d362c', deep: '#10211a', accent: '#dfc07a', cloth: 0x172c23 }, // Hunter Forest Buckram
+      { base: '#212945', deep: '#13182b', accent: '#e6ca86', cloth: 0x1b223a }, // Oxford Indigo
+      { base: '#463022', deep: '#2b1c13', accent: '#eccd8a', cloth: 0x3b281c }, // Saddle Espresso
+      { base: '#1b3842', deep: '#0f2229', accent: '#e4c780', cloth: 0x162f38 }, // Prussian Teal
+      { base: '#382538', deep: '#211521', accent: '#e5c685', cloth: 0x2d1d2d }  // Aubergine Cloth
+    ];
+
+    function getBookPalette(book) {
+      if (book && book.isDemo) return BOOKBINDING_PALETTES[0];
+      const str = String((book && book.id) || 'book');
+      let h = 0;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+      const idx = 1 + (Math.abs(h) % (BOOKBINDING_PALETTES.length - 1));
+      return BOOKBINDING_PALETTES[idx];
+    }
+
+    function createBookcaseWoodTexture(orientation = 'horizontal') {
+      const w = 1024, h = 512;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+
+      // Deep architectural smoked espresso-walnut base
+      const baseGrad = orientation === 'vertical'
+        ? ctx.createLinearGradient(0, 0, w, 0)
+        : ctx.createLinearGradient(0, 0, 0, h);
+      baseGrad.addColorStop(0, '#22140c');
+      baseGrad.addColorStop(0.5, '#2b1910');
+      baseGrad.addColorStop(1, '#1d110a');
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Fine, silky walnut wood grain (zero harsh plank seams)
+      const count = 360;
+      for (let i = 0; i < count; i++) {
+        const dark = Math.random() > 0.38;
+        ctx.strokeStyle = dark
+          ? `rgba(10, 5, 2, ${0.08 + Math.random() * 0.16})`
+          : `rgba(102, 66, 38, ${0.04 + Math.random() * 0.08})`;
+        ctx.lineWidth = 0.7 + Math.random() * 2.1;
+        ctx.beginPath();
+        if (orientation === 'vertical') {
+          const x = Math.random() * w;
+          const wave = (Math.random() - 0.5) * 10;
+          ctx.moveTo(x, 0);
+          ctx.bezierCurveTo(x + wave, h * 0.33, x - wave * 0.7, h * 0.66, x + wave * 0.25, h);
+        } else {
+          const y = Math.random() * h;
+          const wave = (Math.random() - 0.5) * 10;
+          ctx.moveTo(0, y);
+          ctx.bezierCurveTo(w * 0.33, y + wave, w * 0.66, y - wave * 0.7, w, y + wave * 0.25);
+        }
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createBookcaseBackTexture() {
+      const w = 1024, h = 1024;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#130b07';
+      ctx.fillRect(0, 0, w, h);
+
+      // Refined dark smoked-walnut architectural wainscoting panels
+      const slats = 14;
+      const sw = w / slats;
+      for (let s = 0; s < slats; s++) {
+        const x0 = s * sw;
+        const g = ctx.createLinearGradient(x0, 0, x0 + sw, 0);
+        g.addColorStop(0.0, '#0d0704');
+        g.addColorStop(0.06, '#1a100a');
+        g.addColorStop(0.5, '#20130c');
+        g.addColorStop(0.94, '#180e08');
+        g.addColorStop(1.0, '#0a0503');
+        ctx.fillStyle = g;
+        ctx.fillRect(x0, 0, sw, h);
+
+        for (let i = 0; i < 32; i++) {
+          const lx = x0 + Math.random() * sw;
+          ctx.strokeStyle = Math.random() > 0.45 ? 'rgba(6,2,1,0.22)' : 'rgba(92,58,34,0.05)';
+          ctx.lineWidth = 0.8 + Math.random() * 1.4;
+          ctx.beginPath();
+          ctx.moveTo(lx, 0);
+          ctx.lineTo(lx + (Math.random() - 0.5) * 3, h);
+          ctx.stroke();
+        }
+      }
+
+      // Rich velvety alcove ambient occlusion under each shelf tier & subtle warm glow pool
+      [0.01, 0.34, 0.67].forEach((topRatio) => {
+        const y = topRatio * h;
+        const ao = ctx.createLinearGradient(0, y, 0, y + h * 0.22);
+        ao.addColorStop(0.0, 'rgba(4, 2, 1, 0.85)');
+        ao.addColorStop(0.32, 'rgba(4, 2, 1, 0.42)');
+        ao.addColorStop(1.0, 'rgba(4, 2, 1, 0)');
+        ctx.fillStyle = ao;
+        ctx.fillRect(0, y, w, h * 0.22);
+
+        // Subtle warm recessed gallery light wash just beneath the shadow lip
+        const glow = ctx.createLinearGradient(0, y + 14, 0, y + h * 0.16);
+        glow.addColorStop(0.0, 'rgba(245, 185, 92, 0.08)');
+        glow.addColorStop(1.0, 'rgba(245, 185, 92, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, y + 14, w, h * 0.16);
+      });
+
+      // Side corner vignette for deep architectural framing
+      const sideVig = ctx.createLinearGradient(0, 0, w, 0);
+      sideVig.addColorStop(0.0, 'rgba(4, 2, 1, 0.58)');
+      sideVig.addColorStop(0.12, 'rgba(4, 2, 1, 0)');
+      sideVig.addColorStop(0.88, 'rgba(4, 2, 1, 0)');
+      sideVig.addColorStop(1.0, 'rgba(4, 2, 1, 0.58)');
+      ctx.fillStyle = sideVig;
+      ctx.fillRect(0, 0, w, h);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createContactShadowTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 14, 64, 64, 62);
+      g.addColorStop(0, 'rgba(0, 0, 0, 0.58)');
+      g.addColorStop(0.65, 'rgba(0, 0, 0, 0.24)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createShelfSpineTexture(book, palette, isActive) {
+      const w = 220, h = 1024;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+
+      const bg = ctx.createLinearGradient(0, 0, w, 0);
+      bg.addColorStop(0.0, palette.deep);
+      bg.addColorStop(0.16, palette.base);
+      bg.addColorStop(0.5, palette.base);
+      bg.addColorStop(0.84, palette.base);
+      bg.addColorStop(1.0, palette.deep);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle cylindrical shading & cloth weave
+      const gloss = ctx.createLinearGradient(0, 0, w, 0);
+      gloss.addColorStop(0, 'rgba(0,0,0,0.38)');
+      gloss.addColorStop(0.28, 'rgba(255,255,255,0.09)');
+      gloss.addColorStop(0.55, 'rgba(255,255,255,0.02)');
+      gloss.addColorStop(1, 'rgba(0,0,0,0.44)');
+      ctx.fillStyle = gloss;
+      ctx.fillRect(0, 0, w, h);
+
+      for (let i = 0; i < 3600; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)';
+        ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+      }
+
+      // Raised cords & gold-foil fillets
+      [0.14, 0.28, 0.72, 0.86].forEach((v) => {
+        const y = v * h;
+        const hg = ctx.createLinearGradient(0, y - 16, 0, y + 16);
+        hg.addColorStop(0, 'rgba(0,0,0,0)');
+        hg.addColorStop(0.3, 'rgba(0,0,0,0.34)');
+        hg.addColorStop(0.5, 'rgba(255,255,255,0.1)');
+        hg.addColorStop(0.7, 'rgba(0,0,0,0.34)');
+        hg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = hg;
+        ctx.fillRect(0, y - 16, w, 32);
+
+        ctx.fillStyle = palette.accent;
+        ctx.globalAlpha = 0.82;
+        ctx.fillRect(20, y - 10, w - 40, 2.5);
+        ctx.fillRect(20, y + 8, w - 40, 2.5);
+        ctx.globalAlpha = 1;
+      });
+
+      // Top & bottom trim lines
+      ctx.fillStyle = palette.accent;
+      ctx.globalAlpha = 0.65;
+      ctx.fillRect(22, 34, w - 44, 3);
+      ctx.fillRect(22, h - 38, w - 44, 3);
+      ctx.globalAlpha = 1;
+
+      // Active "On Desk" gold medallion near top of spine
+      if (isActive) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(w / 2, h * 0.085, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 248, 220, 0.85)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(w / 2, h * 0.085, 18, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Vertical gold-foil stamped title
+      const cleanTitle = (book.title || 'Untitled').replace(/\.pdf$/i, '').trim();
+      const shortTitle = cleanTitle.length > 28 ? cleanTitle.slice(0, 26) + '…' : cleanTitle;
+      ctx.save();
+      ctx.translate(w / 2, h * 0.5);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = palette.accent;
+      ctx.font = '700 32px "Playfair Display", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(shortTitle, 0, 0, h * 0.39);
+      ctx.restore();
+
+      // Page count stamp at bottom
+      ctx.fillStyle = palette.accent;
+      ctx.globalAlpha = 0.72;
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${book.pageCount || 1}P`, w / 2, h * 0.92);
+      ctx.globalAlpha = 1;
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createShelfCoverFallbackTexture(book, palette) {
+      const w = 512, h = 720;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, palette.base);
+      g.addColorStop(1, palette.deep);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = palette.accent;
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(32, 32, w - 64, h - 64);
+      ctx.globalAlpha = 0.25;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(44, 44, w - 88, h - 88);
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = palette.accent;
+      ctx.textAlign = 'center';
+      ctx.font = '600 14px Inter, sans-serif';
+      ctx.fillText('BOOKSIM LIBRARY', w / 2, 110);
+
+      // Wrap title cleanly
+      const title = (book.title || 'Untitled').replace(/\.pdf$/i, '').trim();
+      ctx.font = '700 36px "Playfair Display", Georgia, serif';
+      const words = title.split(/\s+/);
+      let line = '';
+      const lines = [];
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > w - 120 && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      const startY = h * 0.45 - ((lines.slice(0, 4).length - 1) * 24);
+      lines.slice(0, 4).forEach((ln, i) => {
+        ctx.fillText(ln, w / 2, startY + i * 48, w - 110);
+      });
+
+      ctx.globalAlpha = 0.6;
+      ctx.font = '500 15px Inter, sans-serif';
+      ctx.fillText(`${book.pageCount || 1} PAGES`, w / 2, h - 86);
+      ctx.globalAlpha = 1;
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createAddSlotSpineTexture() {
+      const w = 200, h = 900;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(245, 185, 82, 0.09)';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(245, 185, 82, 0.72)';
+      ctx.lineWidth = 6;
+      ctx.setLineDash([18, 14]);
+      ctx.strokeRect(14, 14, w - 28, h - 28);
+      ctx.setLineDash([]);
+
+      // Plus sign emblem
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - 32, h * 0.34);
+      ctx.lineTo(w / 2 + 32, h * 0.34);
+      ctx.moveTo(w / 2, h * 0.34 - 32);
+      ctx.lineTo(w / 2, h * 0.34 + 32);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(w / 2, h * 0.64);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '700 32px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ADD PDF', 0, 0);
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
     /* =========================================================================
      * 5. BUILT-IN 10-PAGE ILLUSTRATED HARDCOVER DEMO BOOK
      * ========================================================================= */
@@ -1529,6 +2745,11 @@ a{color:inherit;text-decoration:inherit}
       async getThumbnailDataUrl(pageNum) {
         const canvas = this._renderPageCanvas(pageNum, 180, 250);
         return canvas.toDataURL('image/jpeg', 0.8);
+      }
+
+      async getCoverDataUrl() {
+        const canvas = this._renderPageCanvas(1, 640, 890);
+        return canvas.toDataURL('image/jpeg', 0.9);
       }
 
       _renderPageCanvas(pageNum, w, h) {
@@ -1844,27 +3065,57 @@ a{color:inherit;text-decoration:inherit}
      * 6. LOCAL PDF.JS BOOK PROVIDER (Sliding-Window Texture Cache)
      * ========================================================================= */
     class PdfBookProvider {
-      constructor(pdfDoc, fileName) {
+      constructor(pdfDoc, fileName, customId = null) {
         this.pdfDoc = pdfDoc;
         this.title = fileName.replace(/\.pdf$/i, '');
         this.pageCount = pdfDoc.numPages;
-        this.id = `pdf_${this.title}_${this.pageCount}`;
+        this.id = customId || `pdf_${this.title}_${this.pageCount}`;
         this.aspectRatio = 0.72;
         this.cache = new Map();
         this.pending = new Map();
+        this.protectedPages = new Set();
+        this.coverTex = null; // Pinned so page 1 is never evicted by LRU
         this.maxCache = 18;
+        this.disposed = false;
       }
 
       async init() {
-        const firstPage = await this.pdfDoc.getPage(1);
-        const vp = firstPage.getViewport({ scale: 1 });
-        if (vp.width && vp.height) {
-          this.aspectRatio = Math.max(0.55, Math.min(1.25, vp.width / vp.height));
+        // Use page 2 for body proportions on multi-page books if available
+        const sampleNum = this.pageCount >= 2 ? 2 : 1;
+        const samplePage = await this.pdfDoc.getPage(sampleNum);
+        try {
+          const vp = samplePage.getViewport({ scale: 1 });
+          if (vp.width && vp.height) {
+            this.aspectRatio = Math.max(0.55, Math.min(1.25, vp.width / vp.height));
+          }
+        } finally {
+          if (samplePage.cleanup) samplePage.cleanup();
+        }
+      }
+
+      setProtectedPages(pages) {
+        this.protectedPages = new Set(pages.filter((p) => p && p > 1));
+      }
+
+      _evictIfNeeded() {
+        while (this.cache.size >= this.maxCache) {
+          let evictKey = null;
+          for (const key of this.cache.keys()) {
+            if (!this.protectedPages.has(key)) {
+              evictKey = key;
+              break;
+            }
+          }
+          if (evictKey === null) break;
+          const oldTex = this.cache.get(evictKey);
+          if (oldTex) oldTex.dispose();
+          this.cache.delete(evictKey);
         }
       }
 
       async getPageTexture(pageNum) {
-        if (pageNum < 1 || pageNum > this.pageCount) return null;
+        if (this.disposed || pageNum < 1 || pageNum > this.pageCount) return null;
+        if (pageNum === 1 && this.coverTex) return this.coverTex;
         if (this.cache.has(pageNum)) {
           const tex = this.cache.get(pageNum);
           this.cache.delete(pageNum);
@@ -1875,32 +3126,40 @@ a{color:inherit;text-decoration:inherit}
 
         const job = (async () => {
           const page = await this.pdfDoc.getPage(pageNum);
-          const baseVp = page.getViewport({ scale: 1 });
-          const targetWidth = 1024;
-          const scale = Math.min(2.2, Math.max(1.1, targetWidth / baseVp.width));
-          const vp = page.getViewport({ scale });
+          try {
+            const baseVp = page.getViewport({ scale: 1 });
+            // Cap both width and height so large scanned pages don't exhaust WebGL memory
+            const scale = Math.min(
+              2.0,
+              1024 / Math.max(1, baseVp.width),
+              1536 / Math.max(1, baseVp.height)
+            );
+            const vp = page.getViewport({ scale: Math.max(0.25, scale) });
 
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.floor(vp.width);
-          canvas.height = Math.floor(vp.height);
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#fbf8f1';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.floor(vp.width));
+            canvas.height = Math.max(1, Math.floor(vp.height));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fbf8f1';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            if (this.disposed) return null;
 
-          const tex = new THREE.CanvasTexture(canvas);
-          tex.anisotropy = 8;
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = 8;
 
-          if (this.cache.size >= this.maxCache) {
-            const oldestKey = this.cache.keys().next().value;
-            const oldestTex = this.cache.get(oldestKey);
-            if (oldestTex) oldestTex.dispose();
-            this.cache.delete(oldestKey);
+            if (pageNum === 1) {
+              this.coverTex = tex;
+            } else {
+              this._evictIfNeeded();
+              this.cache.set(pageNum, tex);
+            }
+            return tex;
+          } finally {
+            this.pending.delete(pageNum);
+            if (page.cleanup) page.cleanup();
           }
-          this.cache.set(pageNum, tex);
-          this.pending.delete(pageNum);
-          return tex;
         })();
 
         this.pending.set(pageNum, job);
@@ -1908,24 +3167,58 @@ a{color:inherit;text-decoration:inherit}
       }
 
       async getThumbnailDataUrl(pageNum) {
+        if (this.disposed || pageNum < 1 || pageNum > this.pageCount) return null;
         const page = await this.pdfDoc.getPage(pageNum);
-        const baseVp = page.getViewport({ scale: 1 });
-        const scale = 160 / baseVp.width;
-        const vp = page.getViewport({ scale });
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.floor(vp.width);
-        canvas.height = Math.floor(vp.height);
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#fbf8f1';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        await page.render({ canvasContext: ctx, viewport: vp }).promise;
-        return canvas.toDataURL('image/jpeg', 0.78);
+        try {
+          const baseVp = page.getViewport({ scale: 1 });
+          const scale = Math.min(160 / Math.max(1, baseVp.width), 240 / Math.max(1, baseVp.height));
+          const vp = page.getViewport({ scale: Math.max(0.1, scale) });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.floor(vp.width));
+          canvas.height = Math.max(1, Math.floor(vp.height));
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fbf8f1';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          return canvas.toDataURL('image/jpeg', 0.78);
+        } finally {
+          if (page.cleanup) page.cleanup();
+        }
+      }
+
+      async getCoverDataUrl() {
+        if (this.disposed) return null;
+        const page = await this.pdfDoc.getPage(1);
+        try {
+          const baseVp = page.getViewport({ scale: 1 });
+          const scale = Math.min(640 / Math.max(1, baseVp.width), 920 / Math.max(1, baseVp.height));
+          const vp = page.getViewport({ scale: Math.max(0.2, scale) });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.floor(vp.width));
+          canvas.height = Math.max(1, Math.floor(vp.height));
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fbf8f1';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          return canvas.toDataURL('image/jpeg', 0.88);
+        } finally {
+          if (page.cleanup) page.cleanup();
+        }
       }
 
       dispose() {
+        this.disposed = true;
+        if (this.coverTex) {
+          this.coverTex.dispose();
+          this.coverTex = null;
+        }
         this.cache.forEach((tex) => tex.dispose());
         this.cache.clear();
         this.pending.clear();
+        this.protectedPages.clear();
+        if (this.pdfDoc && this.pdfDoc.destroy) {
+          this.pdfDoc.destroy().catch(() => {});
+        }
       }
     }
 
@@ -2084,8 +3377,42 @@ a{color:inherit;text-decoration:inherit}
           dustOpacity: 0.34
         };
 
+        // 3D Library Room state (leaving the wooden desk -> walking to the bookcase)
+        this.sceneMode = 'desk'; // 'desk' | 'library'
+        this.libraryBlend = 0;   // 0 = at desk, 1 = standing in front of 3D bookshelf
+        this.libraryBlendTarget = 0;
+        this.libraryZ = -14.2;
+        this.libraryPanX = 0;
+        this.libraryPanTargetX = 0;
+        this.libraryPanY = 0;
+        this.libraryPanTargetY = 0;
+        this.libraryMaxPanX = 1.6;
+        this.libraryMaxPanY = 1.4;
+        this.libraryBooks = [];
+        this.libraryHitMeshes = [];
+        this.hoveredShelfBookId = null;
+        this.hoveredAddSlot = false;
+        this.inspectedBookId = null;
+        this.heldSpinY = 0;
+        this.heldSpinTargetY = 0;
+        this.carryingBookId = null;
+        this.carryingProgress = 0;
+        this.libraryFilter = '';
+        this.libraryActiveId = null;
+        this.bookcaseSpan = 10.8;
+        this._libCamPos = new THREE.Vector3();
+        this._libLookPos = new THREE.Vector3();
+        this._deskCamPos = new THREE.Vector3();
+        this._deskLookPos = new THREE.Vector3();
+        this._tmpVecA = new THREE.Vector3();
+        this._tmpVecB = new THREE.Vector3();
+        this._tmpVecC = new THREE.Vector3();
+
         this.onStateChange = null;
         this.onFirstInteraction = null;
+        this.onLibraryChange = null;
+        this.onLibraryAddClick = null;
+        this.onLibraryBookCarry = null;
         this._interacted = false;
 
         this._initScene();
@@ -2093,6 +3420,7 @@ a{color:inherit;text-decoration:inherit}
         this._initDustMotes();
         this._initBookMaterials();
         this._initBookGroup();
+        this._initLibrarySpace();
         this._initPointerEvents();
         this.applyTheme(0, true);
         this.resize();
@@ -2146,29 +3474,54 @@ a{color:inherit;text-decoration:inherit}
 
       _initDesk() {
         const wood = createWoodDeskTextures();
-        const deskMat = new THREE.MeshStandardMaterial({
+        this.woodTextures = wood;
+        const deskTopMat = new THREE.MeshStandardMaterial({
           map: wood.map,
           bumpMap: wood.bumpMap,
           bumpScale: 0.025,
           roughness: 0.72,
           metalness: 0.04
         });
-        const deskGeo = new THREE.PlaneGeometry(46, 36);
-        this.deskMesh = new THREE.Mesh(deskGeo, deskMat);
-        this.deskMesh.rotation.x = -Math.PI / 2;
-        this.deskMesh.position.y = 0;
+        const deskEdgeMat = new THREE.MeshStandardMaterial({
+          color: 0x26170e,
+          bumpMap: wood.bumpMap,
+          bumpScale: 0.018,
+          roughness: 0.76,
+          metalness: 0.05
+        });
+
+        // Physical walnut reading table top (top surface at y = 0, back edge at z = -7.6)
+        const deskGeo = new THREE.BoxGeometry(34, 0.44, 16.6);
+        this.deskMesh = new THREE.Mesh(deskGeo, [
+          deskEdgeMat, deskEdgeMat, deskTopMat, deskEdgeMat, deskEdgeMat, deskEdgeMat
+        ]);
+        this.deskMesh.position.set(0, -0.22, 0.7);
         this.deskMesh.receiveShadow = true;
+        this.deskMesh.castShadow = true;
         this.scene.add(this.deskMesh);
+
+        // Dark study room parquet floor below the desk & supporting the 3D bookcase
+        const floorMat = new THREE.MeshStandardMaterial({
+          color: 0x160f0a,
+          roughness: 0.86,
+          metalness: 0.03
+        });
+        const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(76, 76), floorMat);
+        floorMesh.rotation.x = -Math.PI / 2;
+        floorMesh.position.set(0, -1.35, -8);
+        floorMesh.receiveShadow = true;
+        this.scene.add(floorMesh);
       }
 
       _initDustMotes() {
-        const count = 56;
+        const count = 96;
         const positions = new Float32Array(count * 3);
         this._dustSeeds = [];
         for (let i = 0; i < count; i++) {
-          const x = (Math.random() - 0.5) * 14;
-          const y = 0.65 + Math.random() * 5.2;
-          const z = (Math.random() - 0.5) * 10;
+          const inLibZone = i >= 52;
+          const x = (Math.random() - 0.5) * (inLibZone ? 13.5 : 14);
+          const y = inLibZone ? (0.4 + Math.random() * 7.2) : (0.65 + Math.random() * 5.2);
+          const z = inLibZone ? (-13.6 + Math.random() * 6.5) : ((Math.random() - 0.5) * 10);
           positions[i * 3] = x;
           positions[i * 3 + 1] = y;
           positions[i * 3 + 2] = z;
@@ -2327,8 +3680,952 @@ a{color:inherit;text-decoration:inherit}
         this._rebuildBookGeometry();
       }
 
+
+      /* -------------------------------------------------------------------
+       * 3D LIBRARY ROOM: WALNUT BOOKCASE, BRASS SCONCES & INTERACTIVE BOOKS
+       * ------------------------------------------------------------------- */
+      _initLibrarySpace() {
+        this.libraryRoot = new THREE.Group();
+        this.libraryRoot.position.set(0, 0, this.libraryZ);
+        this.scene.add(this.libraryRoot);
+
+        // Dedicated non-stretched architectural smoked-walnut materials
+        this.libShelfWoodTex = createBookcaseWoodTexture('horizontal');
+        this.libPillarWoodTex = createBookcaseWoodTexture('vertical');
+
+        this.libShelfMat = new THREE.MeshStandardMaterial({
+          map: this.libShelfWoodTex,
+          roughness: 0.56,
+          metalness: 0.06
+        });
+
+        this.libPillarMat = new THREE.MeshStandardMaterial({
+          map: this.libPillarWoodTex,
+          roughness: 0.58,
+          metalness: 0.06
+        });
+
+        this.libDarkTrimMat = new THREE.MeshStandardMaterial({
+          color: 0x160d08,
+          roughness: 0.62,
+          metalness: 0.08
+        });
+
+        this.libBackTex = createBookcaseBackTexture();
+        this.libBackMat = new THREE.MeshStandardMaterial({
+          map: this.libBackTex,
+          roughness: 0.86,
+          metalness: 0.02
+        });
+
+        this.libWallMat = new THREE.MeshStandardMaterial({
+          color: 0x0e0906,
+          roughness: 0.94,
+          metalness: 0.01
+        });
+
+        this.brassMat = new THREE.MeshStandardMaterial({
+          color: 0xd4a957,
+          roughness: 0.28,
+          metalness: 0.84
+        });
+
+        this.shelfLightStripMat = new THREE.MeshBasicMaterial({
+          color: 0xffd996,
+          transparent: true,
+          opacity: 0.42
+        });
+
+        this.sconceGlowMat = new THREE.MeshBasicMaterial({
+          color: 0xffe4ad
+        });
+
+        this.contactShadowTex = createContactShadowTexture();
+        this.contactShadowMat = new THREE.MeshBasicMaterial({
+          map: this.contactShadowTex,
+          transparent: true,
+          opacity: 0.78,
+          depthWrite: false
+        });
+
+        this.addSlotSpineTex = createAddSlotSpineTexture();
+
+        // Deep architectural study wall behind the bookcase
+        const backdropWall = new THREE.Mesh(new THREE.PlaneGeometry(72, 28), this.libWallMat);
+        backdropWall.position.set(0, 5.5, -1.24);
+        this.libraryRoot.add(backdropWall);
+
+        this.bookcaseShell = new THREE.Group();
+        this.libraryRoot.add(this.bookcaseShell);
+
+        this.bookcaseProps = new THREE.Group();
+        this.libraryRoot.add(this.bookcaseProps);
+
+        this.shelfBooksGroup = new THREE.Group();
+        this.libraryRoot.add(this.shelfBooksGroup);
+
+        // Warm top brass gallery sconce lights (dramatic pools of warm study light)
+        this.libSconceLeft = new THREE.PointLight(0xffc982, 0.16, 15, 1.65);
+        this.libSconceLeft.position.set(-3.1, 7.2, this.libraryZ + 2.1);
+        this.scene.add(this.libSconceLeft);
+
+        this.libSconceRight = new THREE.PointLight(0xffc982, 0.16, 15, 1.65);
+        this.libSconceRight.position.set(3.1, 7.2, this.libraryZ + 2.1);
+        this.scene.add(this.libSconceRight);
+
+        // Gentle ambient shelf fill (kept soft so shadows & recesses stay rich)
+        this.libFillLight = new THREE.PointLight(0xffdfb8, 0.08, 16, 1.6);
+        this.libFillLight.position.set(0, 3.8, this.libraryZ + 5.4);
+        this.scene.add(this.libFillLight);
+
+        // Dedicated soft hero light that smoothly illuminates a picked-up book in your hand
+        this.libInspectLight = new THREE.PointLight(0xfff1d6, 0.0, 9.5, 1.45);
+        this.libInspectLight.position.set(1.8, 4.9, this.libraryZ + 7.2);
+        this.scene.add(this.libInspectLight);
+
+        this._buildBookcaseArchitecture(10.8);
+        this._buildAddPdfSlot();
+      }
+
+      _buildBookcaseArchitecture(innerSpan = 10.8) {
+        while (this.bookcaseShell.children.length) {
+          const obj = this.bookcaseShell.children.pop();
+          if (obj.geometry) obj.geometry.dispose();
+        }
+        this.bookcaseSpan = innerSpan;
+        const outerW = innerSpan + 0.96;
+        const shelfDepth = 1.78;
+        const shelfYs = [0.0, 2.7, 5.4];
+
+        // Deep smoked-walnut recessed wainscoting back panel
+        const backPanel = new THREE.Mesh(
+          new THREE.PlaneGeometry(innerSpan + 0.16, 8.6),
+          this.libBackMat
+        );
+        backPanel.position.set(0, 4.05, -0.84);
+        this.bookcaseShell.add(backPanel);
+
+        // Left & Right solid architectural walnut pilasters (using vertical wood grain)
+        [-1, 1].forEach((side) => {
+          const x = side * (innerSpan * 0.5 + 0.24);
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.48, 9.65, shelfDepth + 0.16), this.libPillarMat);
+          pillar.position.set(x, 3.48, 0.02);
+          this.bookcaseShell.add(pillar);
+
+          // Recessed dark fluting & fine brass accent vertical inlay
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(0.14, 9.45, 0.10), this.libDarkTrimMat);
+          trim.position.set(x, 3.48, shelfDepth * 0.5 + 0.1);
+          this.bookcaseShell.add(trim);
+
+          const brassPin = new THREE.Mesh(new THREE.BoxGeometry(0.018, 8.1, 0.02), this.brassMat);
+          brassPin.position.set(x - side * 0.14, 4.05, shelfDepth * 0.5 + 0.11);
+          this.bookcaseShell.add(brassPin);
+        });
+
+        // Grounded dark architectural plinth
+        const plinth = new THREE.Mesh(new THREE.BoxGeometry(outerW + 0.2, 1.26, shelfDepth + 0.24), this.libDarkTrimMat);
+        plinth.position.set(0, -0.72, 0.06);
+        this.bookcaseShell.add(plinth);
+
+        // 3 Horizontal Smoked-Walnut Shelves with beveled edge, brushed-brass hairline & soft under-shelf glow
+        shelfYs.forEach((sy, idx) => {
+          const shelf = new THREE.Mesh(new THREE.BoxGeometry(innerSpan + 0.08, 0.18, shelfDepth), this.libShelfMat);
+          shelf.position.set(0, sy - 0.09, 0.02);
+          this.bookcaseShell.add(shelf);
+
+          const lip = new THREE.Mesh(new THREE.BoxGeometry(innerSpan + 0.08, 0.21, 0.08), this.libDarkTrimMat);
+          lip.position.set(0, sy - 0.095, shelfDepth * 0.5 + 0.04);
+          this.bookcaseShell.add(lip);
+
+          // Thin brushed-brass gallery inlay along the front lip
+          const inlay = new THREE.Mesh(new THREE.BoxGeometry(innerSpan - 0.06, 0.016, 0.015), this.brassMat);
+          inlay.position.set(0, sy - 0.095, shelfDepth * 0.5 + 0.085);
+          this.bookcaseShell.add(inlay);
+
+          // Subtle recessed warm gallery strip tucked under the upper two shelves
+          if (idx > 0) {
+            const strip = new THREE.Mesh(new THREE.BoxGeometry(innerSpan - 0.3, 0.014, 0.05), this.shelfLightStripMat);
+            strip.position.set(0, sy - 0.19, shelfDepth * 0.5 - 0.22);
+            this.bookcaseShell.add(strip);
+          }
+        });
+
+        // Top ceiling board + stepped architectural crown cornice + under-crown gallery light strip
+        const topShelf = new THREE.Mesh(new THREE.BoxGeometry(outerW + 0.18, 0.24, shelfDepth + 0.22), this.libShelfMat);
+        topShelf.position.set(0, 8.12, 0.08);
+        this.bookcaseShell.add(topShelf);
+
+        const topStrip = new THREE.Mesh(new THREE.BoxGeometry(innerSpan - 0.3, 0.016, 0.05), this.shelfLightStripMat);
+        topStrip.position.set(0, 7.99, shelfDepth * 0.5 - 0.22);
+        this.bookcaseShell.add(topStrip);
+
+        const crown = new THREE.Mesh(new THREE.BoxGeometry(outerW + 0.46, 0.22, shelfDepth + 0.44), this.libDarkTrimMat);
+        crown.position.set(0, 8.34, 0.18);
+        this.bookcaseShell.add(crown);
+
+        // Warm Sculpted Brass Library Picture Sconces mounted along the crown
+        const sconceSpan = Math.min(3.3, innerSpan * 0.29);
+        [-sconceSpan, sconceSpan].forEach((sx) => {
+          const wallPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.05, 16), this.brassMat);
+          wallPlate.rotation.x = Math.PI / 2;
+          wallPlate.position.set(sx, 8.2, shelfDepth * 0.5 + 0.38);
+          this.bookcaseShell.add(wallPlate);
+
+          const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.88, 12), this.brassMat);
+          arm.rotation.x = Math.PI / 2;
+          arm.position.set(sx, 8.2, shelfDepth * 0.5 + 0.8);
+          this.bookcaseShell.add(arm);
+
+          const hood = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 1.32, 16, 1, false, 0, Math.PI * 1.3), this.brassMat);
+          hood.rotation.z = Math.PI / 2;
+          hood.rotation.x = -0.35;
+          hood.position.set(sx, 8.15, shelfDepth * 0.5 + 1.2);
+          this.bookcaseShell.add(hood);
+
+          const glow = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.03, 0.07), this.sconceGlowMat);
+          glow.position.set(sx, 8.08, shelfDepth * 0.5 + 1.18);
+          this.bookcaseShell.add(glow);
+        });
+
+        if (this.libSconceLeft && this.libSconceRight) {
+          this.libSconceLeft.position.x = -sconceSpan;
+          this.libSconceRight.position.x = sconceSpan;
+        }
+      }
+
+      _buildBookcaseProps(leftBookendX, rightBookendX, showAmbientTiers) {
+        while (this.bookcaseProps.children.length) {
+          const obj = this.bookcaseProps.children.pop();
+          if (obj.geometry) obj.geometry.dispose();
+        }
+
+        // Minimalist brushed-brass L-bookends flanking the eye-level hero row
+        if (leftBookendX !== null && rightBookendX !== null) {
+          const makeBookend = (x, dir) => {
+            const g = new THREE.Group();
+            const vert = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.78, 0.76), this.brassMat);
+            vert.position.set(0, 0.39, 0);
+            const base = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.032, 0.76), this.brassMat);
+            base.position.set(dir * 0.17, 0.016, 0);
+            g.add(vert, base);
+            g.position.set(x, 2.7, 0.06);
+            this.bookcaseProps.add(g);
+          };
+          makeBookend(leftBookendX, -1);
+          makeBookend(rightBookendX, 1);
+        }
+
+        // Refined, quiet archival hardcover stacks on secondary shelves (zero primitive spheres/cylinders)
+        if (showAmbientTiers) {
+          const addHorizontalStack = (cx, sy, cz, count, yawBase) => {
+            let yCursor = sy;
+            for (let k = 0; k < count; k++) {
+              const bw = 1.62 - k * 0.11;
+              const bh = 0.21 - k * 0.015;
+              const bd = 1.18 - k * 0.06;
+              const bookGrp = new THREE.Group();
+
+              // Outer dark-bound covers (top, bottom, spine)
+              const topB = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.026, bd), this.libDarkTrimMat);
+              topB.position.y = bh - 0.013;
+              const botB = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.026, bd), this.libDarkTrimMat);
+              botB.position.y = 0.013;
+              const spB = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.032), this.libDarkTrimMat);
+              spB.position.set(0, bh * 0.5, bd * 0.5 - 0.016);
+              const trimB = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.78, 0.014, 0.01), this.brassMat);
+              trimB.position.set(0, bh * 0.5, bd * 0.5 + 0.004);
+              const pagesB = new THREE.Mesh(new THREE.BoxGeometry(bw - 0.06, bh - 0.05, bd - 0.06), this.pageEdgeMat);
+              pagesB.position.set(0, bh * 0.5, -0.01);
+
+              bookGrp.add(topB, botB, spB, trimB, pagesB);
+              bookGrp.position.set(cx + (k - 1) * 0.04, yCursor, cz);
+              bookGrp.rotation.y = yawBase + (k - 1) * 0.05;
+              this.bookcaseProps.add(bookGrp);
+              yCursor += bh + 0.003;
+            }
+          };
+
+          addHorizontalStack(-3.55, 0.0, -0.02, 3, 0.06);
+          addHorizontalStack(3.55, 5.4, -0.02, 2, -0.08);
+        }
+      }
+
+      _buildAddPdfSlot() {
+        if (this.addSlotGroup) {
+          this.shelfBooksGroup.remove(this.addSlotGroup);
+        }
+        const g = new THREE.Group();
+        const t = 0.36;
+        const h = 2.06;
+        const d = 1.42;
+
+        const glassSideMat = new THREE.MeshStandardMaterial({
+          color: 0xf5b952,
+          emissive: 0x784808,
+          emissiveIntensity: 0.2,
+          transparent: true,
+          opacity: 0.14,
+          roughness: 0.25,
+          metalness: 0.2
+        });
+        const spineMat = new THREE.MeshBasicMaterial({
+          map: this.addSlotSpineTex,
+          transparent: true,
+          opacity: 0.9
+        });
+
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(t, h, d), [
+          glassSideMat, glassSideMat, glassSideMat, glassSideMat, spineMat, glassSideMat
+        ]);
+        mesh.position.set(0, h / 2, 0);
+        mesh.userData.isAddSlot = true;
+        g.add(mesh);
+
+        const edgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(t + 0.006, h + 0.006, d + 0.006));
+        const edgeMat = new THREE.LineBasicMaterial({ color: 0xf5b952, transparent: true, opacity: 0.5 });
+        const wire = new THREE.LineSegments(edgeGeo, edgeMat);
+        wire.position.set(0, h / 2, 0);
+        g.add(wire);
+
+        g.userData = {
+          isAddSlot: true,
+          width: t,
+          height: h,
+          slotPos: new THREE.Vector3(0, 2.7, 0.08),
+          glassMat: glassSideMat,
+          edgeMat,
+          hitMesh: mesh
+        };
+
+        this.addSlotGroup = g;
+        this.shelfBooksGroup.add(g);
+      }
+
+      _createShelfBookObject(book, isActive) {
+        const palette = getBookPalette(book);
+        const pages = Math.max(4, book.pageCount || 10);
+        const thickness = Math.min(0.52, Math.max(0.25, 0.19 + Math.log10(pages) * 0.115));
+
+        let hash = 0;
+        for (let i = 0; i < book.id.length; i++) hash = ((hash << 5) - hash + book.id.charCodeAt(i)) | 0;
+        const height = book.isDemo ? 2.14 : (2.00 + (Math.abs(hash) % 19) * 0.01);
+        const depth = 1.48;
+        const boardT = 0.032;
+
+        const group = new THREE.Group();
+
+        const spineTex = createShelfSpineTexture(book, palette, isActive);
+        const fallbackCoverTex = createShelfCoverFallbackTexture(book, palette);
+
+        const clothEdgeMat = new THREE.MeshStandardMaterial({
+          color: palette.cloth,
+          bumpMap: this.clothBump,
+          bumpScale: 0.005,
+          roughness: 0.72,
+          metalness: 0.06
+        });
+
+        const spineMat = new THREE.MeshStandardMaterial({
+          map: spineTex,
+          bumpMap: this.clothBump,
+          bumpScale: 0.005,
+          roughness: 0.56,
+          metalness: 0.14
+        });
+
+        // Smooth satin hardcover front face — NO coarse bump grid so typography stays razor-sharp!
+        const frontCoverMat = new THREE.MeshStandardMaterial({
+          map: fallbackCoverTex,
+          roughness: 0.44,
+          metalness: 0.04
+        });
+
+        // Front hardcover board (+x face shows crisp high-res PDF Page 1 cover)
+        const frontBoard = new THREE.Mesh(
+          new THREE.BoxGeometry(boardT, height, depth),
+          [frontCoverMat, clothEdgeMat, clothEdgeMat, clothEdgeMat, clothEdgeMat, clothEdgeMat]
+        );
+        frontBoard.position.set(thickness * 0.5 - boardT * 0.5, height * 0.5, 0);
+        group.add(frontBoard);
+
+        // Back hardcover board (-x face)
+        const backBoard = new THREE.Mesh(
+          new THREE.BoxGeometry(boardT, height, depth),
+          clothEdgeMat
+        );
+        backBoard.position.set(-thickness * 0.5 + boardT * 0.5, height * 0.5, 0);
+        group.add(backBoard);
+
+        // Spine bridge (+z face)
+        const spineCap = new THREE.Mesh(
+          new THREE.BoxGeometry(thickness, height, 0.042),
+          [clothEdgeMat, clothEdgeMat, clothEdgeMat, clothEdgeMat, spineMat, clothEdgeMat]
+        );
+        spineCap.position.set(0, height * 0.5, depth * 0.5 - 0.02);
+        group.add(spineCap);
+
+        // Recessed cream page block with realistic hardcover overhang
+        const innerW = Math.max(0.12, thickness - boardT * 2 + 0.004);
+        const pageBlock = new THREE.Mesh(
+          new THREE.BoxGeometry(innerW, height - 0.10, depth - 0.09),
+          this.pageEdgeMat
+        );
+        pageBlock.position.set(0, height * 0.5, -0.025);
+        group.add(pageBlock);
+
+        // Woven crimson/gold headband details at top & bottom of the spine text block
+        const hbW = Math.max(0.11, innerW - 0.01);
+        const topHb = new THREE.Mesh(new THREE.BoxGeometry(hbW, 0.036, 0.045), this.headbandMat);
+        topHb.position.set(0, height - 0.052, depth * 0.5 - 0.055);
+        const botHb = new THREE.Mesh(new THREE.BoxGeometry(hbW, 0.036, 0.045), this.headbandMat);
+        botHb.position.set(0, 0.052, depth * 0.5 - 0.055);
+        group.add(topHb, botHb);
+
+        // Delicate crimson silk ribbon bookmark peeking at the top of the spine if read/active
+        const ribbonTab = new THREE.Mesh(
+          new THREE.BoxGeometry(0.052, 0.22, 0.018),
+          this.ribbonMat
+        );
+        ribbonTab.position.set(0.01, height - 0.04, depth * 0.5 + 0.014);
+        ribbonTab.rotation.x = 0.22;
+        ribbonTab.visible = isActive || (book.lastState || 0) > 0;
+        group.add(ribbonTab);
+
+        // Soft contact shadow directly on the wooden shelf
+        const shadowPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(thickness + 0.22, depth + 0.24),
+          this.contactShadowMat
+        );
+        shadowPlane.rotation.x = -Math.PI / 2;
+        shadowPlane.position.set(0, 0.008, 0);
+        group.add(shadowPlane);
+
+        // Generous invisible hitbox for effortless desktop click & mobile tap
+        const hitMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(Math.max(0.42, thickness + 0.04), height + 0.06, depth + 0.08),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hitMesh.position.set(0, height * 0.5, 0);
+        hitMesh.userData.bookId = book.id;
+        group.add(hitMesh);
+
+        const entry = {
+          id: book.id,
+          book,
+          palette,
+          group,
+          hitMesh,
+          shadowPlane,
+          ribbonTab,
+          thickness,
+          height,
+          depth,
+          spineMat,
+          frontCoverMat,
+          clothEdgeMat,
+          spineTex,
+          fallbackCoverTex,
+          loadedCoverTex: null,
+          isActive,
+          slotPos: new THREE.Vector3(0, 2.7, 0.08),
+          curPos: new THREE.Vector3(0, 2.7, 0.08),
+          curRot: new THREE.Euler(0, 0, 0),
+          curScale: 1,
+          hasPlaced: false,
+          coverRequested: false,
+          dispose() {
+            if (this.spineTex) this.spineTex.dispose();
+            if (this.fallbackCoverTex) this.fallbackCoverTex.dispose();
+            if (this.loadedCoverTex) this.loadedCoverTex.dispose();
+            this.spineMat.dispose();
+            this.frontCoverMat.dispose();
+            this.clothEdgeMat.dispose();
+            this.group.traverse((child) => {
+              if (child.geometry && child !== this.shadowPlane) child.geometry.dispose();
+            });
+            if (this.shadowPlane && this.shadowPlane.geometry) this.shadowPlane.geometry.dispose();
+            if (this.hitMesh && this.hitMesh.material) this.hitMesh.material.dispose();
+          }
+        };
+
+        this._hydrateShelfBookCover(entry);
+        return entry;
+      }
+
+      _hydrateShelfBookCover(entry) {
+        if (entry.coverRequested) return;
+        entry.coverRequested = true;
+        LibraryStore.getCoverUrl(entry.id).then((url) => {
+          if (!url || !entry.group.parent) return;
+          const img = new Image();
+          img.onload = () => {
+            if (!entry.group.parent) return;
+            // Automatically upgrade legacy low-res (<300px) PDF covers in the background
+            if (!entry.book.isDemo && img.naturalWidth > 0 && img.naturalWidth < 300 && !entry.upgradingCover) {
+              entry.upgradingCover = true;
+              this._upgradeStoredPdfCover(entry);
+            }
+            const tex = new THREE.Texture(img);
+            tex.needsUpdate = true;
+            tex.anisotropy = Math.min(16, this.renderer.capabilities.getMaxAnisotropy());
+            tex.minFilter = THREE.LinearMipmapLinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            if (entry.loadedCoverTex) entry.loadedCoverTex.dispose();
+            entry.loadedCoverTex = tex;
+            entry.frontCoverMat.map = tex;
+            entry.frontCoverMat.needsUpdate = true;
+          };
+          img.src = url;
+        }).catch(() => {});
+      }
+
+      async _upgradeStoredPdfCover(entry) {
+        try {
+          const buf = await LibraryStore.getPdfBuffer(entry.id);
+          if (!buf || typeof pdfjsLib === 'undefined') return;
+          const pdfDoc = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
+          const page = await pdfDoc.getPage(1);
+          try {
+            const baseVp = page.getViewport({ scale: 1 });
+            const scale = Math.min(640 / Math.max(1, baseVp.width), 920 / Math.max(1, baseVp.height));
+            const vp = page.getViewport({ scale: Math.max(0.2, scale) });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.floor(vp.width));
+            canvas.height = Math.max(1, Math.floor(vp.height));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fbf8f1';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            const hiUrl = canvas.toDataURL('image/jpeg', 0.88);
+            await LibraryStore.updateCoverUrl(entry.id, hiUrl);
+            if (entry.group.parent) {
+              const hiTex = new THREE.CanvasTexture(canvas);
+              hiTex.anisotropy = Math.min(16, this.renderer.capabilities.getMaxAnisotropy());
+              if (entry.loadedCoverTex) entry.loadedCoverTex.dispose();
+              entry.loadedCoverTex = hiTex;
+              entry.frontCoverMat.map = hiTex;
+              entry.frontCoverMat.needsUpdate = true;
+            }
+          } finally {
+            if (page.cleanup) page.cleanup();
+            if (pdfDoc.destroy) pdfDoc.destroy().catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      syncLibraryBooks(books, activeId) {
+        this.libraryActiveId = activeId;
+        const existingMap = new Map(this.libraryBooks.map((b) => [b.id, b]));
+        const nextList = [];
+
+        books.forEach((book) => {
+          const isActive = book.id === activeId;
+          const prev = existingMap.get(book.id);
+          if (prev) {
+            existingMap.delete(book.id);
+            const activeChanged = prev.isActive !== isActive;
+            prev.book = book;
+            prev.isActive = isActive;
+            prev.ribbonTab.visible = isActive || (book.lastState || 0) > 0;
+            if (activeChanged) {
+              if (prev.spineTex) prev.spineTex.dispose();
+              prev.spineTex = createShelfSpineTexture(book, prev.palette, isActive);
+              prev.spineMat.map = prev.spineTex;
+              prev.spineMat.needsUpdate = true;
+            }
+            if (!prev.loadedCoverTex) {
+              prev.coverRequested = false;
+              this._hydrateShelfBookCover(prev);
+            }
+            nextList.push(prev);
+          } else {
+            const created = this._createShelfBookObject(book, isActive);
+            this.shelfBooksGroup.add(created.group);
+            nextList.push(created);
+          }
+        });
+
+        existingMap.forEach((old) => {
+          if (this.inspectedBookId === old.id) this.inspectedBookId = null;
+          if (this.hoveredShelfBookId === old.id) this.hoveredShelfBookId = null;
+          this.shelfBooksGroup.remove(old.group);
+          old.dispose();
+        });
+
+        this.libraryBooks = nextList;
+        this._layoutLibraryShelves();
+      }
+
+      _layoutLibraryShelves() {
+        const gap = 0.085;
+        const addW = this.addSlotGroup ? this.addSlotGroup.userData.width : 0.36;
+        const totalItemsWidth = this.libraryBooks.reduce((s, b) => s + b.thickness + gap, 0) + addW;
+
+        const singleHeroRow = totalItemsWidth <= 9.2;
+        const requiredSpan = singleHeroRow
+          ? 10.8
+          : Math.max(10.8, Math.ceil((totalItemsWidth / 2.75) + 1.4));
+
+        if (Math.abs(requiredSpan - this.bookcaseSpan) > 0.4) {
+          this._buildBookcaseArchitecture(requiredSpan);
+        }
+
+        const usableW = this.bookcaseSpan - 1.1;
+        const shelfZ = 0.08;
+        this.libraryHitMeshes = [];
+
+        if (singleHeroRow) {
+          const startX = -totalItemsWidth * 0.5;
+          let cursor = startX;
+          this.libraryBooks.forEach((entry) => {
+            const x = cursor + entry.thickness * 0.5;
+            entry.slotPos.set(x, 2.7, shelfZ);
+            if (!entry.hasPlaced) {
+              entry.curPos.set(x, 2.7 + 0.35, shelfZ + 0.6);
+              entry.group.position.copy(entry.curPos);
+              entry.hasPlaced = true;
+            }
+            cursor += entry.thickness + gap;
+            this.libraryHitMeshes.push(entry.hitMesh);
+          });
+
+          if (this.addSlotGroup) {
+            const addX = cursor + addW * 0.5;
+            this.addSlotGroup.userData.slotPos.set(addX, 2.7, shelfZ);
+            if (!this.addSlotGroup.userData.hasPlaced) {
+              this.addSlotGroup.position.copy(this.addSlotGroup.userData.slotPos);
+              this.addSlotGroup.userData.hasPlaced = true;
+            }
+            this.libraryHitMeshes.push(this.addSlotGroup.userData.hitMesh);
+          }
+
+          const leftEnd = startX - 0.14;
+          const rightEnd = startX + totalItemsWidth + 0.14;
+          this._buildBookcaseProps(leftEnd, rightEnd, true);
+        } else {
+          const tierYs = [5.4, 2.7, 0.0];
+          const tiers = [[], [], []];
+          const widths = [0, 0, 0];
+          let tIdx = 0;
+
+          this.libraryBooks.forEach((entry) => {
+            const need = entry.thickness + gap;
+            if (widths[tIdx] + need > usableW && tIdx < 2) tIdx++;
+            tiers[tIdx].push(entry);
+            widths[tIdx] += need;
+          });
+
+          let addTier = tIdx;
+          if (widths[addTier] + addW > usableW && addTier < 2) addTier++;
+
+          tiers.forEach((list, idx) => {
+            const extraAdd = idx === addTier ? (addW + gap) : 0;
+            const rowW = widths[idx] + extraAdd - (list.length || extraAdd ? gap : 0);
+            let cursor = -Math.min(usableW, rowW) * 0.5;
+            list.forEach((entry) => {
+              const x = cursor + entry.thickness * 0.5;
+              entry.slotPos.set(x, tierYs[idx], shelfZ);
+              if (!entry.hasPlaced) {
+                entry.curPos.set(x, tierYs[idx] + 0.35, shelfZ + 0.6);
+                entry.group.position.copy(entry.curPos);
+                entry.hasPlaced = true;
+              }
+              cursor += entry.thickness + gap;
+              this.libraryHitMeshes.push(entry.hitMesh);
+            });
+            if (idx === addTier && this.addSlotGroup) {
+              const addX = cursor + addW * 0.5;
+              this.addSlotGroup.userData.slotPos.set(addX, tierYs[idx], shelfZ);
+              if (!this.addSlotGroup.userData.hasPlaced) {
+                this.addSlotGroup.position.copy(this.addSlotGroup.userData.slotPos);
+                this.addSlotGroup.userData.hasPlaced = true;
+              }
+              this.libraryHitMeshes.push(this.addSlotGroup.userData.hitMesh);
+            }
+          });
+
+          this._buildBookcaseProps(null, null, false);
+        }
+
+        this.libraryMaxPanX = Math.max(1.8, (this.bookcaseSpan * 0.5) - 2.2);
+        this.libraryMaxPanY = singleHeroRow ? 1.1 : 2.3;
+      }
+
+      enterLibrary() {
+        this._markInteracted();
+        this.sceneMode = 'library';
+        this.libraryBlendTarget = 1;
+        this.carryingBookId = null;
+        this.hoveredShelfBookId = null;
+        this.hoveredAddSlot = false;
+        this.heldSpinY = 0;
+        this.heldSpinTargetY = 0;
+        this.libraryPanTargetX = 0;
+        this.libraryPanTargetY = 0;
+
+        const activeEntry = this.libraryBooks.find((b) => b.id === this.libraryActiveId);
+        if (activeEntry) {
+          this.libraryPanTargetX = THREE.MathUtils.clamp(activeEntry.slotPos.x * 0.45, -this.libraryMaxPanX, this.libraryMaxPanX);
+          this.libraryPanTargetY = THREE.MathUtils.clamp((activeEntry.slotPos.y - 2.7) * 0.55, -this.libraryMaxPanY, this.libraryMaxPanY);
+        }
+        if (this.onLibraryChange) this.onLibraryChange();
+      }
+
+      exitLibrary() {
+        this.sceneMode = 'desk';
+        this.libraryBlendTarget = 0;
+        this.inspectedBookId = null;
+        this.heldSpinY = 0;
+        this.heldSpinTargetY = 0;
+        this.hoveredShelfBookId = null;
+        this.hoveredAddSlot = false;
+        this.renderer.domElement.style.cursor = 'grab';
+        if (this.onLibraryChange) this.onLibraryChange();
+      }
+
+      inspectBook(bookId) {
+        if (this.sceneMode !== 'library') return;
+        const entry = this.libraryBooks.find((b) => b.id === bookId);
+        this.heldSpinTargetY = 0;
+        if (!entry) {
+          this.inspectedBookId = null;
+        } else {
+          this.inspectedBookId = bookId;
+          this.libraryPanTargetX = THREE.MathUtils.clamp(entry.slotPos.x * 0.65, -this.libraryMaxPanX, this.libraryMaxPanX);
+          this.libraryPanTargetY = THREE.MathUtils.clamp((entry.slotPos.y - 2.7) * 0.65, -this.libraryMaxPanY, this.libraryMaxPanY);
+          TactileAudio.playPageFlip(0.16);
+        }
+        if (this.onLibraryChange) this.onLibraryChange();
+      }
+
+      putBackInspectedBook() {
+        if (!this.inspectedBookId) return;
+        this.inspectedBookId = null;
+        this.heldSpinTargetY = 0;
+        TactileAudio.playPageLand();
+        if (this.onLibraryChange) this.onLibraryChange();
+      }
+
+      startCarryToDesk(bookId) {
+        this.carryingBookId = bookId;
+        this.carryingProgress = 0;
+        this.inspectedBookId = null;
+        this.heldSpinTargetY = 0;
+        this.hoveredShelfBookId = null;
+        this.sceneMode = 'desk';
+        this.libraryBlendTarget = 0;
+        this.renderer.domElement.style.cursor = 'grab';
+        if (this.onLibraryChange) this.onLibraryChange();
+      }
+
+      finishCarryToDesk() {
+        this.carryingBookId = null;
+        this.carryingProgress = 0;
+      }
+
+      setLibraryFilter(query) {
+        this.libraryFilter = (query || '').trim().toLowerCase();
+        if (this.libraryFilter) {
+          const match = this.libraryBooks.find((b) => (b.book.title || '').toLowerCase().includes(this.libraryFilter));
+          if (match) {
+            this.libraryPanTargetX = THREE.MathUtils.clamp(match.slotPos.x * 0.7, -this.libraryMaxPanX, this.libraryMaxPanX);
+            this.libraryPanTargetY = THREE.MathUtils.clamp((match.slotPos.y - 2.7) * 0.7, -this.libraryMaxPanY, this.libraryMaxPanY);
+          }
+        }
+      }
+
+      stepInspectBook(step) {
+        if (this.sceneMode !== 'library' || this.libraryBooks.length === 0) return;
+        const curIdx = this.libraryBooks.findIndex((b) => b.id === this.inspectedBookId);
+        const nextIdx = curIdx < 0 ? 0 : (curIdx + step + this.libraryBooks.length) % this.libraryBooks.length;
+        this.inspectBook(this.libraryBooks[nextIdx].id);
+      }
+
+      _raycastLibrary(clientX, clientY) {
+        const rect = this.renderer.domElement.getBoundingClientRect();
+        this.pointerNdc.x = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+        this.pointerNdc.y = -((clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
+        this.raycaster.setFromCamera(this.pointerNdc, this.camera);
+        const hits = this.raycaster.intersectObjects(this.libraryHitMeshes, false);
+        if (!hits.length) return null;
+        const obj = hits[0].object;
+        if (obj.userData && obj.userData.isAddSlot) return { type: 'add' };
+        if (obj.userData && obj.userData.bookId) return { type: 'book', id: obj.userData.bookId };
+        return null;
+      }
+
+      _computeLibraryCamera(outPos, outLook) {
+        const w = this.container.clientWidth || window.innerWidth;
+        const h = this.container.clientHeight || window.innerHeight;
+        const aspect = w / Math.max(1, h);
+
+        // Comfortable gallery viewing distance framing all 3 walnut shelf tiers gracefully
+        const baseDist = aspect < 0.72 ? 9.4 : (aspect < 1.15 ? 10.6 : 11.4);
+        const focusY = 3.72 + this.libraryPanY;
+        const focusX = this.libraryPanX;
+
+        const parX = this.parallaxX * 3.0;
+        const parY = this.parallaxY * 1.8;
+
+        outLook.set(focusX, focusY, this.libraryZ + 0.1);
+        outPos.set(
+          focusX + parX,
+          focusY + 0.18 - parY,
+          this.libraryZ + baseDist
+        );
+      }
+
+      _updateLibraryObjects(dt) {
+        const smoothK = 1 - Math.exp(-dt * 9.2);
+        const libActive = this.libraryBlend > 0.02 || this.carryingBookId !== null;
+        const holding = !!(this.inspectedBookId && this.sceneMode === 'library');
+
+        // Dramatic warm gallery sconce lighting; softly dims shelf fill when inspecting a hero volume
+        const targetSconce = THREE.MathUtils.lerp(0.14, holding ? 1.15 : 1.52, this.libraryBlend);
+        const targetFill = THREE.MathUtils.lerp(0.06, holding ? 0.22 : 0.36, this.libraryBlend);
+        const targetInspect = holding ? 1.15 : 0.0;
+
+        const theme = this.themes[this.themeIndex];
+        const sconceTint = theme.id === 'sunlit' ? 0xfff0d4 : (theme.id === 'midnight' ? 0xffa852 : 0xffc982);
+        const targetTint = this._tmpColor || (this._tmpColor = new THREE.Color());
+        targetTint.setHex(sconceTint);
+
+        this.libSconceLeft.color.lerp(targetTint, 1 - Math.exp(-dt * 4.2));
+        this.libSconceRight.color.lerp(targetTint, 1 - Math.exp(-dt * 4.2));
+        this.libSconceLeft.intensity += (targetSconce - this.libSconceLeft.intensity) * smoothK;
+        this.libSconceRight.intensity += (targetSconce - this.libSconceRight.intensity) * smoothK;
+        this.libFillLight.intensity += (targetFill - this.libFillLight.intensity) * smoothK;
+        this.libInspectLight.intensity += (targetInspect - this.libInspectLight.intensity) * smoothK;
+
+        if (this.scene.fog) {
+          const targetFog = THREE.MathUtils.lerp(0.022, 0.011, this.libraryBlend);
+          this.scene.fog.density += (targetFog - this.scene.fog.density) * smoothK;
+        }
+
+        this.heldSpinY += (this.heldSpinTargetY - this.heldSpinY) * smoothK;
+
+        if (!libActive) return;
+
+        // Exact viewport-safe framing for the held 3D hardcover (never clips header or inspector!)
+        const w = this.container.clientWidth || window.innerWidth;
+        const h = this.container.clientHeight || window.innerHeight;
+        const aspect = w / Math.max(1, h);
+
+        const hdrEl = document.getElementById('brand-bar');
+        const inspEl = document.getElementById('library-inspector');
+        const topClear = hdrEl ? Math.max(54, hdrEl.getBoundingClientRect().bottom + 14) : 64;
+        const botClear = (inspEl && inspEl.classList.contains('is-open'))
+          ? Math.max(210, h - inspEl.getBoundingClientRect().top + 18)
+          : 235;
+
+        const safeHeightPx = Math.max(h * 0.30, h - topClear - botClear);
+        const safeCenterYFrac = (topClear + safeHeightPx * 0.5) / Math.max(1, h);
+
+        // Place held book comfortably in front of camera with clean natural perspective
+        const heldDist = aspect < 0.72 ? 6.4 : 5.75;
+        const vFovRad = THREE.MathUtils.degToRad(this.camera.fov);
+        const visH = 2 * heldDist * Math.tan(vFovRad * 0.5);
+        const visW = visH * aspect;
+
+        const targetWorldH = (safeHeightPx / Math.max(1, h)) * visH * 0.84;
+        const verticalOffset = (0.5 - safeCenterYFrac) * visH;
+
+        const camForward = this._tmpVecA.subVectors(this._libLookPos, this._libCamPos).normalize();
+        const heldWorld = this._tmpVecB.copy(this._libCamPos).addScaledVector(camForward, heldDist);
+        heldWorld.y += verticalOffset;
+
+        // Position dedicated soft inspection light just above-right of the held volume
+        this.libInspectLight.position.set(heldWorld.x + 2.2, heldWorld.y + 1.5, heldWorld.z + 2.4);
+
+        const heldLocal = this._tmpVecC.copy(heldWorld);
+        this.libraryRoot.worldToLocal(heldLocal);
+
+        const q = this.libraryFilter;
+
+        this.libraryBooks.forEach((entry) => {
+          const isInspected = entry.id === this.inspectedBookId && this.sceneMode === 'library';
+          const isCarrying = entry.id === this.carryingBookId;
+          const isHovered = entry.id === this.hoveredShelfBookId && !isInspected && this.sceneMode === 'library';
+          const matchesFilter = !q || (entry.book.title || '').toLowerCase().includes(q);
+
+          let tx = entry.slotPos.x;
+          let ty = entry.slotPos.y;
+          let tz = entry.slotPos.z;
+          let rx = 0, ry = 0, rz = 0;
+          let sc = 1;
+          let shadowAlpha = 0.78;
+
+          if (isCarrying) {
+            this.carryingProgress = Math.min(1, this.carryingProgress + dt * 1.45);
+            const p = this.carryingProgress;
+            const ease = p * p * (3 - 2 * p);
+            const deskTargetLocal = (this._tmpDeskTarget || (this._tmpDeskTarget = new THREE.Vector3())).set(0, 0.25, -this.libraryZ);
+            tx = THREE.MathUtils.lerp(heldLocal.x, deskTargetLocal.x, ease);
+            ty = THREE.MathUtils.lerp(heldLocal.y - entry.height * 0.42, deskTargetLocal.y, ease) + Math.sin(ease * Math.PI) * 1.15;
+            tz = THREE.MathUtils.lerp(heldLocal.z, deskTargetLocal.z, ease);
+            rx = THREE.MathUtils.lerp(-0.05, -Math.PI * 0.42, ease);
+            ry = THREE.MathUtils.lerp(-1.16, -Math.PI * 0.5, ease);
+            rz = THREE.MathUtils.lerp(0.015, 0, ease);
+            sc = THREE.MathUtils.lerp(0.85, 1.35, ease);
+            shadowAlpha = 0;
+          } else if (isInspected) {
+            // Fit neatly inside both vertical AND horizontal safe zones with zero cropping
+            const maxScaleH = targetWorldH / Math.max(0.5, entry.height);
+            const maxScaleW = (visW * 0.62) / Math.max(0.5, entry.depth);
+            const idealScale = Math.max(0.45, Math.min(0.96, maxScaleH, maxScaleW));
+
+            const floatY = Math.sin(this.idleTime * 2.0) * 0.022;
+            tx = heldLocal.x;
+            ty = heldLocal.y - (entry.height * idealScale) * 0.5 + floatY;
+            tz = heldLocal.z;
+            // Elegant 3/4 gallery angle showing crisp cover + gold-foil spine + page depth
+            rx = -0.05 + this.parallaxY * 1.25;
+            ry = -1.18 + this.heldSpinY + this.parallaxX * 1.6;
+            rz = 0.015;
+            sc = idealScale;
+            shadowAlpha = 0;
+          } else if (isHovered) {
+            tz += 0.52;
+            ty += 0.035;
+            rx = -0.085;
+            ry = -0.08;
+            shadowAlpha = 0.28;
+          } else if (q && matchesFilter) {
+            tz += 0.24;
+          } else if (q && !matchesFilter) {
+            tz -= 0.16;
+          }
+
+          const k = isCarrying ? (1 - Math.exp(-dt * 14)) : smoothK;
+          entry.curPos.x += (tx - entry.curPos.x) * k;
+          entry.curPos.y += (ty - entry.curPos.y) * k;
+          entry.curPos.z += (tz - entry.curPos.z) * k;
+          entry.curRot.x += (rx - entry.curRot.x) * k;
+          entry.curRot.y += (ry - entry.curRot.y) * k;
+          entry.curRot.z += (rz - entry.curRot.z) * k;
+          entry.curScale += (sc - entry.curScale) * k;
+
+          entry.group.position.copy(entry.curPos);
+          entry.group.rotation.copy(entry.curRot);
+          entry.group.scale.setScalar(entry.curScale);
+          entry.shadowPlane.visible = shadowAlpha > 0.05;
+        });
+
+        if (this.addSlotGroup) {
+          const ud = this.addSlotGroup.userData;
+          const hover = this.hoveredAddSlot && this.sceneMode === 'library';
+          const targetZ = ud.slotPos.z + (hover ? 0.36 : 0);
+          const targetY = ud.slotPos.y + (hover ? 0.035 : 0);
+          this.addSlotGroup.position.x += (ud.slotPos.x - this.addSlotGroup.position.x) * smoothK;
+          this.addSlotGroup.position.y += (targetY - this.addSlotGroup.position.y) * smoothK;
+          this.addSlotGroup.position.z += (targetZ - this.addSlotGroup.position.z) * smoothK;
+          this.addSlotGroup.rotation.x += ((hover ? -0.07 : 0) - this.addSlotGroup.rotation.x) * smoothK;
+          ud.glassMat.opacity += ((hover ? 0.3 : 0.13) - ud.glassMat.opacity) * smoothK;
+          ud.edgeMat.opacity += ((hover ? 0.92 : 0.45) - ud.edgeMat.opacity) * smoothK;
+        }
+      }
+
       _rebuildBookGeometry() {
-        // Clear previous book children cleanly
         while (this.frontCoverPivot.children.length) {
           const m = this.frontCoverPivot.children.pop();
           if (m.geometry) m.geometry.dispose();
@@ -2356,8 +4653,7 @@ a{color:inherit;text-decoration:inherit}
         const cw = pw + ov;
         const ch = ph + ov * 2;
 
-        // 1. FRONT HARDCOVER BOARD (pivots around spine edge at x = 0)
-        // Box faces order: +x, -x, +y (top/outer cover), -y (inside endpaper), +z, -z
+        // 1. FRONT HARDCOVER BOARD
         const frontGeo = new THREE.BoxGeometry(cw, bt, ch);
         const frontMats = [
           this.boardEdgeMat,
@@ -2373,8 +4669,7 @@ a{color:inherit;text-decoration:inherit}
         this.frontCoverMesh.receiveShadow = true;
         this.frontCoverPivot.add(this.frontCoverMesh);
 
-        // 2. BACK HARDCOVER BOARD (pivots around spine edge at x = 0)
-        // +y is inside back endpaper when open, -y is outer back hardcover face (visible on top when rotated Math.PI)
+        // 2. BACK HARDCOVER BOARD
         const backGeo = new THREE.BoxGeometry(cw, bt, ch);
         const backMats = [
           this.boardEdgeMat,
@@ -2390,8 +4685,7 @@ a{color:inherit;text-decoration:inherit}
         this.backCoverMesh.receiveShadow = true;
         this.backCoverPivot.add(this.backCoverMesh);
 
-        // 3. LEFT & RIGHT 3D PAPER-EDGE BLOCKS
-        const blockGeo = new THREE.BoxGeometry(pw, 1, ph);
+        // 3. SUBDIVIDED SCULPTED PAGE-EDGE BLOCKS (match the curved gutter profile with no air gaps)
         const blockMats = [
           this.pageEdgeMat,
           this.pageEdgeMat,
@@ -2400,12 +4694,19 @@ a{color:inherit;text-decoration:inherit}
           this.pageEdgeMat,
           this.pageEdgeMat
         ];
-        this.leftBlockMesh = new THREE.Mesh(blockGeo, blockMats);
+
+        const leftBlockGeo = new THREE.BoxGeometry(pw, 1, ph, 36, 1, 1);
+        leftBlockGeo.translate(-pw / 2, 0, 0);
+        this.leftBlockBasePos = Float32Array.from(leftBlockGeo.attributes.position.array);
+        this.leftBlockMesh = new THREE.Mesh(leftBlockGeo, blockMats);
         this.leftBlockMesh.castShadow = true;
         this.leftBlockMesh.receiveShadow = true;
         this.bookRoot.add(this.leftBlockMesh);
 
-        this.rightBlockMesh = new THREE.Mesh(blockGeo, blockMats);
+        const rightBlockGeo = new THREE.BoxGeometry(pw, 1, ph, 36, 1, 1);
+        rightBlockGeo.translate(pw / 2, 0, 0);
+        this.rightBlockBasePos = Float32Array.from(rightBlockGeo.attributes.position.array);
+        this.rightBlockMesh = new THREE.Mesh(rightBlockGeo, blockMats);
         this.rightBlockMesh.castShadow = true;
         this.rightBlockMesh.receiveShadow = true;
         this.bookRoot.add(this.rightBlockMesh);
@@ -2425,7 +4726,7 @@ a{color:inherit;text-decoration:inherit}
         this.rightPageMesh.castShadow = false;
         this.bookRoot.add(this.rightPageMesh);
 
-        // 5. HIGH-RES CONICAL TURNING SHEET (Front & Back faces sharing deformed geometry)
+        // 5. HIGH-RES CONICAL TURNING SHEET
         const turnGeo = new THREE.PlaneGeometry(pw, ph, 48, 32);
         turnGeo.rotateX(-Math.PI / 2);
         turnGeo.translate(pw / 2, 0, 0);
@@ -2437,7 +4738,6 @@ a{color:inherit;text-decoration:inherit}
         this.turnFrontMesh.visible = false;
         this.bookRoot.add(this.turnFrontMesh);
 
-        // Separate UV-mirrored geometry for the underside of the turning page
         const turnBackGeo = turnGeo.clone();
         const uv = turnBackGeo.attributes.uv;
         for (let i = 0; i < uv.count; i++) {
@@ -2464,10 +4764,9 @@ a{color:inherit;text-decoration:inherit}
         this.bookRoot.add(this.headbandMesh);
         this.bookRoot.add(this.tailbandMesh);
 
-        const gutterGeo = new THREE.PlaneGeometry(0.45, ph + 0.04, 4, 2);
+        const gutterGeo = new THREE.PlaneGeometry(1, ph + 0.02, 4, 2);
         gutterGeo.rotateX(-Math.PI / 2);
         this.gutterMesh = new THREE.Mesh(gutterGeo, this.gutterLiningMat);
-        this.gutterMesh.position.y = bt + 0.015;
         this.bookRoot.add(this.gutterMesh);
 
         // 7. ANIMATED SWALLOWTAIL SILK RIBBON BOOKMARK
@@ -2488,52 +4787,71 @@ a{color:inherit;text-decoration:inherit}
         } else {
           geo.translate(-w / 2, 0, 0);
         }
-
-        const pos = geo.attributes.position;
-        for (let i = 0; i < pos.count; i++) {
-          const x = pos.getX(i);
-          const rawU = side === 'right' ? x / w : -x / w;
-          const u = Math.max(0, Math.min(1, rawU));
-          // Natural convex book-gutter arch rising out of spine and settling toward outer edge
-          const arch = Math.sin(Math.pow(u, 0.72) * Math.PI) * this.gutterArch;
-          pos.setY(i, arch);
-        }
-        pos.needsUpdate = true;
-        geo.computeVertexNormals();
-        geo.computeBoundingSphere();
         return geo;
       }
 
-      _applyHoverPeelToRestingPage(mesh, baseArr, side, amount) {
-        if (!mesh || !baseArr) return;
-        const pos = mesh.geometry.attributes.position;
+      // Shared vertical profile for both resting pages and 3D page-edge blocks so both sides meet cleanly at the gutter
+      _pageProfileY(u, sideH, gutterY, openFactor) {
+        const bt = this.boardThickness;
+        const outerY = bt + sideH;
+        const clampedU = Math.max(0, Math.min(1, u));
+        // Rapidly rises out of the sewn spine crease toward outer stack height
+        const ramp = 1 - Math.pow(1 - clampedU, 2.5);
+        const thicknessWeight = Math.min(1, sideH / Math.max(0.08, this.blockThickness));
+        const archAmp = this.gutterArch * (0.4 + 0.6 * thicknessWeight) * openFactor;
+        const arch = Math.sin(Math.pow(clampedU, 0.72) * Math.PI) * archAmp;
+        const openY = THREE.MathUtils.lerp(gutterY, outerY, ramp) + arch;
+        return THREE.MathUtils.lerp(outerY, openY, openFactor);
+      }
+
+      _sculptPageAndBlock(pageMesh, pageBase, blockMesh, blockBase, side, sideH, gutterY, openFactor, peelAmount) {
         const pw = this.pageWidth;
         const ph = this.pageHeight;
+        const bt = this.boardThickness;
 
-        for (let i = 0; i < pos.count; i++) {
-          const bx = baseArr[i * 3];
-          const by = baseArr[i * 3 + 1];
-          const bz = baseArr[i * 3 + 2];
-
-          if (amount <= 0.0005) {
-            pos.setXYZ(i, bx, by, bz);
-            continue;
+        // 1. Sculpt 3D page-edge block directly beneath the curved page surface
+        if (blockMesh && blockBase && blockMesh.visible) {
+          const bPos = blockMesh.geometry.attributes.position;
+          const bottomY = bt + 0.001;
+          for (let i = 0; i < bPos.count; i++) {
+            const bx = blockBase[i * 3];
+            const by = blockBase[i * 3 + 1];
+            const bz = blockBase[i * 3 + 2];
+            const rawU = side === 'right' ? bx / pw : -bx / pw;
+            const u = Math.max(0, Math.min(1, rawU));
+            const topY = Math.max(bottomY + 0.004, this._pageProfileY(u, sideH, gutterY, openFactor) - 0.003);
+            bPos.setXYZ(i, bx, by > 0 ? topY : bottomY, bz);
           }
-
-          const rawU = side === 'right' ? bx / pw : -bx / pw;
-          const u = Math.max(0, Math.min(1, rawU));
-          const v = Math.max(0, Math.min(1, (bz / ph) + 0.5)); // 0 top -> 1 bottom
-
-          // Subtle diagonal corner peel localized toward the bottom-outer corner
-          const cornerWeight = Math.pow(u, 2.2) * (0.35 + 0.65 * Math.pow(v, 1.35));
-          const lift = cornerWeight * amount * 0.28;
-          const tuckX = cornerWeight * amount * 0.11 * (side === 'right' ? -1 : 1);
-          const tuckZ = cornerWeight * amount * 0.045 * -1;
-
-          pos.setXYZ(i, bx + tuckX, by + lift, bz + tuckZ);
+          bPos.needsUpdate = true;
+          blockMesh.geometry.computeVertexNormals();
+          blockMesh.geometry.computeBoundingSphere();
         }
-        pos.needsUpdate = true;
-        mesh.geometry.computeVertexNormals();
+
+        // 2. Sculpt curved resting page + optional corner hover peel
+        if (pageMesh && pageBase && pageMesh.visible) {
+          const pPos = pageMesh.geometry.attributes.position;
+          for (let i = 0; i < pPos.count; i++) {
+            const bx = pageBase[i * 3];
+            const bz = pageBase[i * 3 + 2];
+            const rawU = side === 'right' ? bx / pw : -bx / pw;
+            const u = Math.max(0, Math.min(1, rawU));
+            const yBase = this._pageProfileY(u, sideH, gutterY, openFactor) + 0.002;
+
+            if (peelAmount <= 0.0005) {
+              pPos.setXYZ(i, bx, yBase, bz);
+            } else {
+              const v = Math.max(0, Math.min(1, (bz / ph) + 0.5));
+              const cornerWeight = Math.pow(u, 2.2) * (0.35 + 0.65 * Math.pow(v, 1.35));
+              const lift = cornerWeight * peelAmount * 0.28;
+              const tuckX = cornerWeight * peelAmount * 0.11 * (side === 'right' ? -1 : 1);
+              const tuckZ = cornerWeight * peelAmount * 0.045 * -1;
+              pPos.setXYZ(i, bx + tuckX, yBase + lift, bz + tuckZ);
+            }
+          }
+          pPos.needsUpdate = true;
+          pageMesh.geometry.computeVertexNormals();
+          pageMesh.geometry.computeBoundingSphere();
+        }
       }
 
       _createSilkRibbonGeometry(segL = 44) {
@@ -2563,53 +4881,47 @@ a{color:inherit;text-decoration:inherit}
         return geo;
       }
 
-      _updateSpineGeometry(openFactor, closedSide) {
-        // openFactor: 0 = closed, 1 = open flat
-        // closedSide: 'front' (state 0, spine wraps left) or 'back' (state maxState, spine wraps right)
+      // Connects directly between the real outer spine corners of both cover boards at any thickness
+      _updateSpineGeometry(openFactor, frontOuterX, frontOuterY, backOuterX, backOuterY, gutterY) {
         const geo = this.spineMesh.geometry;
         const pos = geo.attributes.position;
         const segX = 18;
         const segY = 44;
         const ch = this.pageHeight + this.boardOverhang * 2;
         const totalThick = this.blockThickness + this.boardThickness * 2;
-        const radius = totalThick * 0.5;
-        const midY = radius;
 
+        const dx = frontOuterX - backOuterX;
+        const dy = frontOuterY - backOuterY;
+        const chordLen = Math.max(0.001, Math.hypot(dx, dy));
+        // Consistent outward normal: (-1,0) closed front, (0,-1) open, (+1,0) closed back
+        const nx = -dy / chordLen;
+        const ny = dx / chordLen;
+
+        // Sleek elliptical hardcover spine rounding when closed; flattens cleanly on desk when open
+        const bowAmp = (1 - openFactor) * Math.min(0.14, totalThick * 0.24);
+        const hubScale = 1 - openFactor * 0.9;
         const hubCenters = [0.16, 0.34, 0.66, 0.84];
-        const sideSign = closedSide === 'back' ? 1 : -1;
 
         for (let iy = 0; iy <= segY; iy++) {
           const v = iy / segY;
           const z = (v - 0.5) * ch;
 
-          // Sculpted raised binding hubs
           let hubLift = 0;
           for (let h = 0; h < hubCenters.length; h++) {
             const d = (v - hubCenters[h]) / 0.015;
-            hubLift += Math.exp(-d * d) * 0.032;
+            hubLift += Math.exp(-d * d) * 0.026 * hubScale;
           }
 
           for (let ix = 0; ix <= segX; ix++) {
             const u = ix / segX;
             const idx = iy * (segX + 1) + ix;
 
-            // French-joint hinge crease near edges
             const edgeDist = Math.min(u, 1 - u);
-            const crease = edgeDist < 0.12 ? -Math.sin((edgeDist / 0.12) * Math.PI) * 0.018 : 0;
+            const crease = edgeDist < 0.12 ? -Math.sin((edgeDist / 0.12) * Math.PI) * 0.014 * (1 - openFactor * 0.8) : 0;
+            const curveOut = Math.sin(u * Math.PI) * bowAmp + hubLift + crease;
 
-            // Closed rounded arc
-            const theta = (u - 0.5) * Math.PI;
-            const r = radius + hubLift + crease;
-            const clX = sideSign * Math.cos(theta) * r;
-            const clY = midY + Math.sin(theta) * r;
-
-            // Open gently flattened underside under the gutter
-            const flatW = totalThick * 1.18;
-            const opX = (u - 0.5) * flatW;
-            const opY = Math.max(0.008, 0.03 - Math.cos((u - 0.5) * Math.PI) * 0.02 - hubLift * 0.45);
-
-            const x = THREE.MathUtils.lerp(clX, opX, openFactor);
-            const y = THREE.MathUtils.lerp(clY, opY, openFactor);
+            const x = THREE.MathUtils.lerp(backOuterX, frontOuterX, u) + nx * curveOut;
+            const y = Math.max(0.005, THREE.MathUtils.lerp(backOuterY, frontOuterY, u) + ny * curveOut);
             pos.setXYZ(idx, x, y, z);
           }
         }
@@ -2617,13 +4929,13 @@ a{color:inherit;text-decoration:inherit}
         geo.computeVertexNormals();
         geo.computeBoundingSphere();
 
-        this._updateHeadbands(openFactor, closedSide, radius, midY, totalThick);
+        this._updateHeadbands(openFactor, frontOuterX, frontOuterY, backOuterX, backOuterY, nx, ny, bowAmp, gutterY);
       }
 
-      _updateHeadbands(openFactor, closedSide, radius, midY, totalThick) {
+      _updateHeadbands(openFactor, frontOuterX, frontOuterY, backOuterX, backOuterY, nx, ny, bowAmp, gutterY) {
         const ph = this.pageHeight;
-        const sideSign = closedSide === 'back' ? 1 : -1;
-        const flatW = totalThick * 0.96;
+        const bt = this.boardThickness;
+        const openY = Math.min(gutterY - 0.006, bt + 0.012);
 
         const updateBand = (mesh, zSign) => {
           const geo = mesh.geometry;
@@ -2633,21 +4945,22 @@ a{color:inherit;text-decoration:inherit}
 
           for (let iy = 0; iy <= segY; iy++) {
             const v = iy / segY;
-            const z = zSign * (ph * 0.5 - 0.01 + v * 0.065);
+            const z = zSign * (ph * 0.5 - 0.012 + v * 0.055);
             for (let ix = 0; ix <= segX; ix++) {
               const u = ix / segX;
               const idx = iy * (segX + 1) + ix;
 
-              const theta = (u - 0.5) * Math.PI * 0.86;
-              const r = radius * 0.84;
-              const clX = sideSign * Math.cos(theta) * r;
-              const clY = midY + Math.sin(theta) * r;
+              // Inset endpoints slightly along chord so bands sit cleanly between the boards
+              const t = 0.08 + u * 0.84;
+              const clOut = Math.sin(u * Math.PI) * (bowAmp * 0.72) + 0.004;
+              const clX = THREE.MathUtils.lerp(backOuterX, frontOuterX, t) + nx * clOut;
+              const clY = THREE.MathUtils.lerp(backOuterY, frontOuterY, t) + ny * clOut;
 
-              const opX = (0.5 - u) * flatW;
-              const opY = this.boardThickness + 0.025 + Math.sin(u * Math.PI) * 0.045;
+              const opX = THREE.MathUtils.lerp(backOuterX, frontOuterX, t);
+              const opY = THREE.MathUtils.lerp(bt * 0.45, openY, Math.sin(u * Math.PI));
 
               const x = THREE.MathUtils.lerp(clX, opX, openFactor);
-              const y = THREE.MathUtils.lerp(clY, opY, openFactor);
+              const y = Math.max(0.01, THREE.MathUtils.lerp(clY, opY, openFactor));
               pos.setXYZ(idx, x, y, z);
             }
           }
@@ -2660,7 +4973,7 @@ a{color:inherit;text-decoration:inherit}
         updateBand(this.tailbandMesh, 1);
       }
 
-      _updateRibbonGeometry(openFactor, rightBlockH) {
+      _updateRibbonGeometry(openFactor, rightBlockH, gutterY) {
         const geo = this.ribbonMesh.geometry;
         const pos = geo.attributes.position;
         const segL = geo.userData.segL || 44;
@@ -2668,26 +4981,23 @@ a{color:inherit;text-decoration:inherit}
         const pw = this.pageWidth;
         const bt = this.boardThickness;
 
-        // Smooth ease for ribbon transition (0 = out of book on wooden desk behind top edge; 1 = inside book on curved page)
         const p = Math.max(0, Math.min(1, this.ribbonProgress));
         const inEase = p * p * (3 - 2 * p);
-        const airArc = Math.sin(p * Math.PI); // overhead silk sweep during transition
+        const airArc = Math.sin(p * Math.PI);
 
         const ribbonHalfW = 0.088;
         const anchorZ = -ph * 0.5 + 0.02;
-        const anchorY = bt + (openFactor > 0.2 ? 0.06 : this.blockThickness * 0.55);
+        const anchorY = openFactor > 0.2 ? Math.max(bt + 0.02, gutterY) : (bt + this.blockThickness * 0.55);
 
         for (let i = 0; i <= segL; i++) {
           const t = i / segL;
 
-          // PATH A (OUT OF BOOK): Exits over top headband onto the wooden desk behind the top edge
           const outLen = ph * 0.44;
           const outZ = anchorZ - t * outLen;
           const outX = Math.sin(t * Math.PI * 1.35) * 0.28 + t * 0.22;
           const outDrop = Math.min(1, t / 0.24);
           const outY = THREE.MathUtils.lerp(anchorY + 0.04, 0.012, outDrop * outDrop);
 
-          // PATH B (IN BOOK): Sweeps forward from top headband across the right curved page & peeks out at bottom
           const inZ = anchorZ + t * (ph + 0.56);
           const pageCurveX = openFactor > 0.25
             ? Math.sin(Math.min(1, t) * Math.PI * 0.92) * (pw * 0.26) + 0.14
@@ -2698,29 +5008,26 @@ a{color:inherit;text-decoration:inherit}
           if (t < 0.88) {
             if (openFactor > 0.25) {
               const u = Math.max(0, Math.min(1, inX / pw));
-              const arch = Math.sin(Math.pow(u, 0.72) * Math.PI) * this.gutterArch;
-              inY = bt + rightBlockH + arch + 0.018;
+              inY = this._pageProfileY(u, rightBlockH, gutterY, openFactor) + 0.016;
             } else {
               inY = bt + this.blockThickness * 0.52;
             }
           } else {
-            // Drapes gracefully off the bottom edge onto the wooden desk
             const tailT = (t - 0.88) / 0.12;
-            const startY = openFactor > 0.25 ? (bt + rightBlockH + 0.06) : (bt + this.blockThickness * 0.45);
+            const uEdge = Math.max(0, Math.min(1, inX / pw));
+            const startY = openFactor > 0.25
+              ? (this._pageProfileY(uEdge, rightBlockH, gutterY, openFactor) + 0.016)
+              : (bt + this.blockThickness * 0.45);
             inY = THREE.MathUtils.lerp(startY, 0.012, tailT * tailT);
           }
 
-          // Blend between Out and In with an airy overhead silk arc & gentle flutter wave
           const wave = Math.sin(t * 7.5 - this.ribbonTime * 7.0) * 0.065 * airArc * t;
           const idleSway = Math.sin(this.idleTime * 1.45 - t * 3.1) * 0.014 * Math.pow(t, 1.8) * (1 - airArc);
           const cx = THREE.MathUtils.lerp(outX, inX, inEase) + wave * 0.7 + idleSway;
           const cz = THREE.MathUtils.lerp(outZ, inZ, inEase);
           const cy = THREE.MathUtils.lerp(outY, inY, inEase) + airArc * Math.sin(t * Math.PI) * 1.15 + Math.abs(wave) * 0.35;
 
-          // Classic swallowtail V-notch at the very tip (i === segL)
           const tipNotch = i === segL ? 0.14 : 0;
-
-          // Left, center, right vertices across ribbon width
           const idx = i * 3;
           pos.setXYZ(idx + 0, cx - ribbonHalfW, cy + 0.002, cz);
           pos.setXYZ(idx + 1, cx, cy + 0.004, cz - tipNotch * (inEase > 0.5 ? 1 : -1));
@@ -2730,19 +5037,14 @@ a{color:inherit;text-decoration:inherit}
         pos.needsUpdate = true;
         geo.computeVertexNormals();
         geo.computeBoundingSphere();
-
-        // Subtle crimson satin glow when active
         this.ribbonMat.emissiveIntensity = 0.15 + inEase * 0.22;
       }
 
-      _deformTurningSheet(progress, dir, baseY) {
+      _deformTurningSheet(progress, dir, leftH, rightH, gutterY) {
         const pw = this.pageWidth;
         const ph = this.pageHeight;
-        // Effective angle from 0 (right) to PI (left)
         const rawT = dir === 1 ? progress : 1 - progress;
         const t = Math.max(0, Math.min(1, rawT));
-        // Subtle C2-smooth angular progression
-        const theta = t * Math.PI;
         const curlIntensity = Math.sin(t * Math.PI);
         const velFlex = Math.max(-0.22, Math.min(0.22, this.turnVelocity * 0.045)) * curlIntensity;
 
@@ -2756,25 +5058,42 @@ a{color:inherit;text-decoration:inherit}
         for (let i = 0; i < frontPos.count; i++) {
           const bx = base[i * 3];
           const bz = base[i * 3 + 2];
-          const u = Math.max(0, Math.min(1, bx / pw)); // 0 at spine -> 1 at outer edge
-          const v = Math.max(0, Math.min(1, (bz / ph) + 0.5)); // 0 top -> 1 bottom
+          const u = Math.max(0, Math.min(1, bx / pw));
+          const v = Math.max(0, Math.min(1, (bz / ph) + 0.5));
 
-          // Conical phase lag: bottom outer corner lifts fluidly ahead of top edge + dynamic air resistance flex
-          const conical = Math.pow(u, 1.15) * (0.36 + velFlex) * curlIntensity * (0.82 + 0.34 * v);
-          const localTheta = Math.max(0, Math.min(Math.PI, theta - conical * (dir === 1 ? 1 : -1)));
+          if (bx <= 0.0001) {
+            const gy = gutterY + 0.005;
+            frontPos.setXYZ(i, 0, gy, bz);
+            backPos.setXYZ(i, 0, gy - 0.002, bz);
+            continue;
+          }
 
-          // Continuous transition from resting gutter arch into mid-air curl and back into opposite gutter arch
-          const restArch = Math.sin(Math.pow(u, 0.72) * Math.PI) * this.gutterArch;
-          const airLift = Math.sin(u * Math.PI) * curlIntensity * 0.44;
-          const lift = restArch * (1 - curlIntensity * 0.55) + airLift;
+          // Sweep cleanly from the exact right curved profile to the exact left curved profile around (0, gutterY)
+          const dyR = this._pageProfileY(u, rightH, gutterY, 1) - gutterY;
+          const dyL = this._pageProfileY(u, leftH, gutterY, 1) - gutterY;
+          const angR = Math.atan2(dyR, bx);
+          const angL = Math.PI - Math.atan2(dyL, bx);
+          const rR = Math.hypot(bx, dyR);
+          const rL = Math.hypot(bx, dyL);
 
-          const x = Math.cos(localTheta) * bx;
+          const conical = Math.pow(u, 1.15) * (0.34 + velFlex) * curlIntensity * (0.82 + 0.34 * v);
+          const baseAngle = THREE.MathUtils.lerp(angR, angL, t);
+          const localAngle = Math.max(angR, Math.min(angL, baseAngle - conical * (dir === 1 ? 1 : -1)));
+          const r = THREE.MathUtils.lerp(rR, rL, t);
+
+          const airLift = Math.sin(u * Math.PI) * curlIntensity * 0.38;
           const settleY = rebound * Math.pow(u, 1.6) * 0.075 * (0.75 + 0.5 * v);
-          const y = baseY + Math.sin(localTheta) * bx + lift + settleY + 0.004;
+
+          const x = Math.cos(localAngle) * r;
+          const y = gutterY + Math.sin(localAngle) * r + airLift + settleY + 0.005;
           const z = bz - Math.sin(u * Math.PI) * curlIntensity * 0.068 * (v - 0.5);
 
+          // Offset underside along the true sheet normal so front/back never invert on landing
+          const offX = Math.sin(localAngle) * 0.002;
+          const offY = -Math.cos(localAngle) * 0.002;
+
           frontPos.setXYZ(i, x, y, z);
-          backPos.setXYZ(i, x, y - 0.002, z);
+          backPos.setXYZ(i, x + offX, y + offY, z);
         }
 
         frontPos.needsUpdate = true;
@@ -2783,25 +5102,30 @@ a{color:inherit;text-decoration:inherit}
         this.turnBackMesh.geometry.computeVertexNormals();
       }
 
-      async loadProvider(provider) {
+      async loadProvider(provider, initialState = 0) {
+        if (this._finishPromise) {
+          this._skipLanding();
+          await this._finishPromise;
+        }
         if (this.provider && this.provider !== provider) {
           this.provider.dispose();
         }
         this.provider = provider;
         this.pageWidth = this.pageHeight * provider.aspectRatio;
 
-        // Compute max states:
-        // state 0 = closed front cover (Page 1 on front board)
-        // state 1..innerSpreads = open spreads (Pages 2..N)
-        // state maxState = closed back cover
+        // Scale book thickness realistically with page count, clamped so 300-1000+ page books stay sturdy
+        const pages = Math.max(2, provider.pageCount || 10);
+        this.blockThickness = Math.min(0.58, Math.max(0.24, 0.16 + Math.log10(pages) * 0.135));
+        this.gutterArch = Math.min(0.22, 0.14 + this.blockThickness * 0.12);
+
         const innerPages = Math.max(1, provider.pageCount - 1);
         const innerSpreads = Math.ceil((innerPages + 1) / 2);
         this.maxState = innerSpreads + 1;
-        this.state = 0;
+        this.state = Math.max(0, Math.min(this.maxState, Number(initialState) || 0));
+        this.focusSide = this._defaultFocus(1);
         this.isTurning = false;
         this.turnProgress = 0;
 
-        // Update gold-foil spine title
         if (this.spineTex) this.spineTex.dispose();
         this.spineTex = createSpineTexture(provider.title);
         this.spineMat.map = this.spineTex;
@@ -2809,7 +5133,6 @@ a{color:inherit;text-decoration:inherit}
 
         this._rebuildBookGeometry();
 
-        // Bind Page 1 directly onto the front hardcover
         const coverTex = await provider.getPageTexture(1);
         this.frontCoverFaceMat.map = coverTex;
         this.frontCoverFaceMat.needsUpdate = true;
@@ -2820,12 +5143,9 @@ a{color:inherit;text-decoration:inherit}
       }
 
       getSpreadPages(stateIdx) {
-        // Returns { left: pageNum|null, right: pageNum|null } for an open spread state (1 .. maxState-1)
         if (!this.provider || stateIdx <= 0 || stateIdx >= this.maxState) {
           return { left: null, right: null };
         }
-        // State 1 shows: [Inside Front Endpaper (null) | Page 2]
-        // State 2 shows: [Page 3 | Page 4] ...
         const leftNum = stateIdx === 1 ? null : (stateIdx * 2 - 1);
         const rightNum = stateIdx * 2;
         return {
@@ -2837,19 +5157,24 @@ a{color:inherit;text-decoration:inherit}
       async _refreshVisiblePages() {
         if (!this.provider) return;
         const run = (this._refreshRun = (this._refreshRun || 0) + 1);
-        const { left, right } = this.getSpreadPages(this.state);
+        const cur = this.getSpreadPages(this.state);
+        const prev = this.getSpreadPages(this.state - 1);
+        const next = this.getSpreadPages(this.state + 1);
+
+        if (this.provider.setProtectedPages) {
+          this.provider.setProtectedPages([cur.left, cur.right, prev.left, prev.right, next.left, next.right]);
+        }
+
         const [tL, tR] = await Promise.all([
-          left ? this.provider.getPageTexture(left) : this.endpaperTex,
-          right ? this.provider.getPageTexture(right) : this.endpaperTex
+          cur.left ? this.provider.getPageTexture(cur.left) : this.endpaperTex,
+          cur.right ? this.provider.getPageTexture(cur.right) : this.endpaperTex
         ]);
         if (run !== this._refreshRun) return;
-        this.leftPageMat.map = tL;
+        this.leftPageMat.map = tL || this.endpaperTex;
         this.leftPageMat.needsUpdate = true;
-        this.rightPageMat.map = tR;
+        this.rightPageMat.map = tR || this.endpaperTex;
         this.rightPageMat.needsUpdate = true;
 
-        // Prefetch adjacent spreads silently
-        const next = this.getSpreadPages(this.state + 1);
         if (next.left) this.provider.getPageTexture(next.left).catch(() => {});
         if (next.right) this.provider.getPageTexture(next.right).catch(() => {});
       }
@@ -2859,9 +5184,8 @@ a{color:inherit;text-decoration:inherit}
         const bt = this.boardThickness;
         const totalBlock = this.blockThickness;
 
-        // Determine continuous openFactor (0 = closed, 1 = open) & cover angles
-        let frontAngle = 0; // 0 = closed on top of right stack; Math.PI = open flat to left
-        let backAngle = 0;  // 0 = flat on desk under right stack; Math.PI = closed on top of left stack
+        let frontAngle = 0;
+        let backAngle = 0;
         let openFactor = 1;
         let closedSide = 'front';
         let progressRatio = 0.5;
@@ -2899,7 +5223,7 @@ a{color:inherit;text-decoration:inherit}
           backAngle = 0;
           openFactor = 1;
           const denom = Math.max(1, this.maxState - 1);
-          const ratioAt = (st) => Math.max(0.05, Math.min(0.95, st / denom));
+          const ratioAt = (st) => Math.max(0.03, Math.min(0.97, st / denom));
           if (this.isTurning && this.turnType === 'page') {
             const pr = this.turnProgress;
             const k = pr * pr * (3 - 2 * pr);
@@ -2910,68 +5234,87 @@ a{color:inherit;text-decoration:inherit}
           }
         }
 
-        // Front hardcover pivot lifts smoothly from top of block (when closed) down to desk level (when open)
+        // Separate cover boards slightly when open so the spine sits flush between them with no clipping
+        const spineGap = Math.min(0.24, totalBlock * 0.4);
+        const halfGap = openFactor * spineGap * 0.5;
+
         const frontClosedT = 1 - frontAngle / Math.PI;
         const coverHoverAngle = (this.state === 0 && !this.isTurning) ? this.hoverCoverLift * 0.055 : 0;
-        this.frontCoverPivot.position.set(0, bt + totalBlock * frontClosedT, 0);
-        this.frontCoverPivot.rotation.z = frontAngle + coverHoverAngle;
+        const effFrontAngle = frontAngle + coverHoverAngle;
+        const frontPivotX = -halfGap;
+        const frontPivotY = bt + totalBlock * frontClosedT;
+        this.frontCoverPivot.position.set(frontPivotX, frontPivotY, 0);
+        this.frontCoverPivot.rotation.z = effFrontAngle;
 
-        // Back hardcover pivot lifts smoothly to sit flush ON TOP of the page block when closing at the end
         const backClosedT = backAngle / Math.PI;
         const backHoverAngle = (this.state === this.maxState && !this.isTurning) ? -this.hoverCoverLift * 0.055 : 0;
-        this.backCoverPivot.position.set(0, (bt * 2 + totalBlock) * backClosedT, 0);
-        this.backCoverPivot.rotation.z = backAngle + backHoverAngle;
-        const leftH = Math.max(0.012, totalBlock * progressRatio);
-        const rightH = Math.max(0.012, totalBlock * (1 - progressRatio));
+        const effBackAngle = backAngle + backHoverAngle;
+        const backPivotX = halfGap;
+        const backPivotY = (bt * 2 + totalBlock) * backClosedT;
+        this.backCoverPivot.position.set(backPivotX, backPivotY, 0);
+        this.backCoverPivot.rotation.z = effBackAngle;
+
+        const leftH = Math.max(0.016, totalBlock * progressRatio);
+        const rightH = Math.max(0.016, totalBlock * (1 - progressRatio));
+
+        // Shared center-gutter height eliminates the vertical cliff between thin and thick stacks
+        const gutterY = bt + 0.02 + Math.min(leftH, rightH) * 0.28;
+        this._lastOpenFactor = openFactor;
+        this._lastRightH = rightH;
+        this._lastGutterY = gutterY;
+
+        const isClosedFront = this.state === 0 && !this.isTurning;
+        const isClosedBack = this.state === this.maxState && !this.isTurning;
+        const showOpenPages = !isClosedFront && !isClosedBack;
 
         const showLeftBlock = this.state > 0 || (this.isTurning && this.turnType !== 'front-cover');
         const showRightBlock = this.state < this.maxState || (this.isTurning && this.turnType !== 'back-cover');
 
         this.leftBlockMesh.visible = showLeftBlock && leftH > 0.015;
-        this.leftBlockMesh.scale.set(1, leftH, 1);
-        this.leftBlockMesh.position.set(-pw / 2, bt + leftH / 2, 0);
-
         this.rightBlockMesh.visible = showRightBlock && rightH > 0.015;
-        this.rightBlockMesh.scale.set(1, rightH, 1);
-        this.rightBlockMesh.position.set(pw / 2, bt + rightH / 2, 0);
-
-        // Resting curved pages visibility
-        const isClosedFront = this.state === 0 && !this.isTurning;
-        const isClosedBack = this.state === this.maxState && !this.isTurning;
-        const showOpenPages = !isClosedFront && !isClosedBack;
 
         const turnKind = this.isTurning ? this.turnType : '';
         const leftMin = turnKind === 'front-cover' ? 0.94 : 0.02;
         const rightMin = turnKind === 'back-cover' ? 0.94 : 0.02;
         this.leftPageMesh.visible = showOpenPages && openFactor > leftMin;
-        this.leftPageMesh.position.set(0, bt + leftH + 0.004, 0);
-
         this.rightPageMesh.visible = showOpenPages && openFactor > rightMin;
-        this.rightPageMesh.position.set(0, bt + rightH + 0.004, 0);
 
+        // Sculpt both resting pages and their underlying curved page-edge blocks together
+        this._sculptPageAndBlock(
+          this.leftPageMesh, this.leftBasePos,
+          this.leftBlockMesh, this.leftBlockBasePos,
+          'left', leftH, gutterY, openFactor,
+          this.isTurning ? 0 : this.hoverPeelLeft
+        );
+        this._sculptPageAndBlock(
+          this.rightPageMesh, this.rightBasePos,
+          this.rightBlockMesh, this.rightBlockBasePos,
+          'right', rightH, gutterY, openFactor,
+          this.isTurning ? 0 : this.hoverPeelRight
+        );
+
+        // Dark spine-well lining sits cleanly below the block inside the open spine gap
         this.gutterMesh.visible = openFactor > 0.35;
+        this.gutterMesh.scale.set(Math.max(0.08, spineGap * 1.1), 1, 1);
+        this.gutterMesh.position.set(0, bt * 0.85, 0);
 
-        // Center the book visually on the desk:
-        // Closed front sits right of x=0 -> shift left by -pw/2
-        // Closed back sits left of x=0 -> shift right by +pw/2
-        // Open spread spans [-pw, +pw] -> shift 0
         if (closedSide === 'front') {
           this.bookTargetShiftX = -(1 - openFactor) * (pw * 0.5);
         } else {
           this.bookTargetShiftX = (1 - openFactor) * (pw * 0.5);
         }
 
-        // Update articulated spine, headbands, and silk ribbon
-        this._updateSpineGeometry(openFactor, closedSide);
-        this._updateRibbonGeometry(openFactor, rightH);
+        // Exact world positions of outer spine corners on both cover boards
+        const frontOuterX = frontPivotX - Math.sin(effFrontAngle) * bt;
+        const frontOuterY = frontPivotY + Math.cos(effFrontAngle) * bt;
+        const backOuterX = backPivotX;
+        const backOuterY = backPivotY;
 
-        // Deform active turning page if flipping an inner sheet
+        this._updateSpineGeometry(openFactor, frontOuterX, frontOuterY, backOuterX, backOuterY, gutterY);
+        this._updateRibbonGeometry(openFactor, rightH, gutterY);
+
         if (this.isTurning && this.turnType === 'page') {
-          const rawT = this.turnDir === 1 ? this.turnProgress : 1 - this.turnProgress;
-          const e = rawT * rawT * (3 - 2 * rawT);
-          // Sheet rides from the top of the right stack to the top of the left stack
-          const baseY = bt + rightH + (leftH - rightH) * e + 0.004;
-          this._deformTurningSheet(this.turnProgress, this.turnDir, baseY);
+          this._deformTurningSheet(this.turnProgress, this.turnDir, leftH, rightH, gutterY);
         }
       }
 
@@ -3269,7 +5612,9 @@ a{color:inherit;text-decoration:inherit}
         this.renderer.setSize(w, h);
         this._measureInsets();
         // Centre the book in the space between the header and the dock
-        this.camera.setViewOffset(w, h, 0, (this.uiInsets.bottom - this.uiInsets.top) / 2, w, h);
+        const offY = ((this.uiInsets.bottom - this.uiInsets.top) / 2) * (1 - (this.libraryBlend || 0));
+        this._lastViewOffY = offY;
+        this.camera.setViewOffset(w, h, 0, offY, w, h);
         const single = this.isSinglePageMode();
         if (single !== this._wasSingle) { this._wasSingle = single; this._notifyState(); }
       }
@@ -3288,10 +5633,22 @@ a{color:inherit;text-decoration:inherit}
 
         el.addEventListener('contextmenu', (e) => e.preventDefault());
 
+        let libPanning = false;
+        let lastLibClickId = null;
+        let lastLibClickTime = 0;
+
         el.addEventListener('pointerdown', (e) => {
           this._markInteracted();
           el.setPointerCapture(e.pointerId);
           activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          if (this.sceneMode === 'library') {
+            downX = lastX = e.clientX;
+            downY = lastY = e.clientY;
+            downTime = performance.now();
+            libPanning = true;
+            return;
+          }
 
           if (activeTouches.size === 2) {
             // Two-finger gesture: cancel any turn drag & enter pinch/orbit
@@ -3337,6 +5694,47 @@ a{color:inherit;text-decoration:inherit}
         el.addEventListener('pointermove', (e) => {
           if (activeTouches.has(e.pointerId)) {
             activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          }
+
+          if (this.sceneMode === 'library') {
+            const rect = el.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
+            const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
+            if (e.pointerType !== 'touch') {
+              this.parallaxTargetX = (nx - 0.5) * 0.09;
+              this.parallaxTargetY = (ny - 0.5) * 0.06;
+            }
+
+            if (libPanning && activeTouches.size >= 1) {
+              const dx = e.clientX - lastX;
+              const dy = e.clientY - lastY;
+              if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) {
+                if (this.inspectedBookId) {
+                  // Gently turn the held hardcover in your hand (cover <-> spine <-> back)
+                  this.heldSpinTargetY = THREE.MathUtils.clamp(this.heldSpinTargetY + dx * 0.009, -1.25, 1.35);
+                } else {
+                  this.libraryPanTargetX = THREE.MathUtils.clamp(this.libraryPanTargetX - dx * 0.014, -this.libraryMaxPanX, this.libraryMaxPanX);
+                  this.libraryPanTargetY = THREE.MathUtils.clamp(this.libraryPanTargetY + dy * 0.012, -this.libraryMaxPanY, this.libraryMaxPanY);
+                }
+                el.style.cursor = 'grabbing';
+              }
+              lastX = e.clientX;
+              lastY = e.clientY;
+              return;
+            }
+
+            if (e.pointerType !== 'touch' && this.libraryBlend > 0.72) {
+              const hit = this._raycastLibrary(e.clientX, e.clientY);
+              const nextBookId = hit && hit.type === 'book' ? hit.id : null;
+              const nextAdd = !!(hit && hit.type === 'add');
+              if (nextBookId !== this.hoveredShelfBookId || nextAdd !== this.hoveredAddSlot) {
+                this.hoveredShelfBookId = nextBookId;
+                this.hoveredAddSlot = nextAdd;
+                el.style.cursor = (nextBookId || nextAdd) ? 'pointer' : 'grab';
+                if (this.onLibraryChange) this.onLibraryChange();
+              }
+            }
+            return;
           }
 
           if (activeTouches.size === 2) {
@@ -3431,6 +5829,41 @@ a{color:inherit;text-decoration:inherit}
           activeTouches.delete(e.pointerId);
           if (activeTouches.size < 2) prevPinchDist = 0;
 
+          if (this.sceneMode === 'library') {
+            const dt = performance.now() - downTime;
+            const dx = e.clientX - downX;
+            const dy = e.clientY - downY;
+            libPanning = false;
+            el.style.cursor = (this.hoveredShelfBookId || this.hoveredAddSlot) ? 'pointer' : 'grab';
+
+            if (dt < 380 && Math.hypot(dx, dy) < 14 && this.libraryBlend > 0.55) {
+              const hit = this._raycastLibrary(e.clientX, e.clientY);
+              if (hit && hit.type === 'add') {
+                if (this.onLibraryAddClick) this.onLibraryAddClick();
+                return;
+              }
+              if (hit && hit.type === 'book') {
+                const now = performance.now();
+                const isDouble = hit.id === lastLibClickId && (now - lastLibClickTime) < 380;
+                lastLibClickId = hit.id;
+                lastLibClickTime = now;
+
+                if (this.inspectedBookId === hit.id || isDouble) {
+                  // Clicking the held book again (or double-clicking any shelf book) carries it to the desk!
+                  if (this.onLibraryBookCarry) this.onLibraryBookCarry(hit.id);
+                } else {
+                  this.inspectBook(hit.id);
+                }
+                return;
+              }
+              // Clicking empty space puts the held book gently back onto its shelf slot
+              if (this.inspectedBookId) {
+                this.putBackInspectedBook();
+              }
+            }
+            return;
+          }
+
           if (isOrbiting) {
             isOrbiting = false;
             return;
@@ -3485,9 +5918,18 @@ a{color:inherit;text-decoration:inherit}
         el.addEventListener('pointerup', endPointer);
         el.addEventListener('pointercancel', endPointer);
 
-        // Mouse wheel zoom
+        // Mouse wheel: zoom at desk, pan shelves in 3D library
         el.addEventListener('wheel', (e) => {
           e.preventDefault();
+          if (this.sceneMode === 'library') {
+            const deltaX = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+            this.libraryPanTargetX = THREE.MathUtils.clamp(
+              this.libraryPanTargetX + deltaX * 0.0085,
+              -this.libraryMaxPanX,
+              this.libraryMaxPanX
+            );
+            return;
+          }
           this.adjustZoom(e.deltaY > 0 ? 0.08 : -0.08);
         }, { passive: false });
       }
@@ -3532,13 +5974,11 @@ a{color:inherit;text-decoration:inherit}
         this.hoverPeelLeft += (this.hoverPeelLeftTarget - this.hoverPeelLeft) * hoverK;
         this.hoverCoverLift += (this.hoverCoverLiftTarget - this.hoverCoverLift) * hoverK;
 
-        if (Math.abs(this.hoverPeelRight - prevR) > 0.0004) {
-          this._applyHoverPeelToRestingPage(this.rightPageMesh, this.rightBasePos, 'right', this.hoverPeelRight);
-        }
-        if (Math.abs(this.hoverPeelLeft - prevL) > 0.0004) {
-          this._applyHoverPeelToRestingPage(this.leftPageMesh, this.leftBasePos, 'left', this.hoverPeelLeft);
-        }
-        if (Math.abs(this.hoverCoverLift - prevC) > 0.0004 && !this.isTurning) {
+        const hoverChanged =
+          Math.abs(this.hoverPeelRight - prevR) > 0.0004 ||
+          Math.abs(this.hoverPeelLeft - prevL) > 0.0004 ||
+          Math.abs(this.hoverCoverLift - prevC) > 0.0004;
+        if (hoverChanged && !this.isTurning) {
           this._syncBookLayout();
         }
 
@@ -3559,11 +5999,13 @@ a{color:inherit;text-decoration:inherit}
           ribbonNeedsSync = true;
         }
         if (ribbonNeedsSync || !this.isTurning) {
-          const denom = Math.max(1, this.maxState - 1);
-          const ratio = this.state === 0 ? 0 : (this.state === this.maxState ? 1 : Math.max(0.05, Math.min(0.95, this.state / denom)));
-          const openF = (this.state === 0 || this.state === this.maxState) ? 0 : 1;
+          const openF = this._lastOpenFactor !== undefined
+            ? this._lastOpenFactor
+            : ((this.state === 0 || this.state === this.maxState) ? 0 : 1);
+          const rH = this._lastRightH || this.blockThickness * 0.5;
+          const gY = this._lastGutterY || (this.boardThickness + 0.03);
           if (ribbonNeedsSync) this._syncBookLayout();
-          else this._updateRibbonGeometry(openF, Math.max(0.012, this.blockThickness * (1 - ratio)));
+          else this._updateRibbonGeometry(openF, rH, gY);
         }
 
         // 4. Smoothly interpolate 3D lighting atmosphere colors, intensities & lamp position
@@ -3625,12 +6067,54 @@ a{color:inherit;text-decoration:inherit}
         const effAzim = this.camAzim + this.parallaxX * par;
         const sinP = Math.sin(effPolar);
         const cosP = Math.cos(effPolar);
-        this.camera.position.set(
+        this._deskCamPos.set(
           this.camCurrentLook.x + dist * sinP * Math.sin(effAzim),
           this.camCurrentLook.y + dist * cosP,
           this.camCurrentLook.z + dist * sinP * Math.cos(effAzim)
         );
-        this.camera.lookAt(this.camCurrentLook);
+        this._deskLookPos.copy(this.camCurrentLook);
+
+        // 8. Smoothly travel between Reading Desk (0) and 3D Library Room (1)
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const travelSpeed = reducedMotion ? 24 : 3.1;
+        this.libraryBlend += (this.libraryBlendTarget - this.libraryBlend) * (1 - Math.exp(-clampedDt * travelSpeed));
+        if (Math.abs(this.libraryBlendTarget - this.libraryBlend) < 0.0008) {
+          this.libraryBlend = this.libraryBlendTarget;
+        }
+
+        const panK = 1 - Math.exp(-clampedDt * 7.5);
+        this.libraryPanX += (this.libraryPanTargetX - this.libraryPanX) * panK;
+        this.libraryPanY += (this.libraryPanTargetY - this.libraryPanY) * panK;
+
+        this._computeLibraryCamera(this._libCamPos, this._libLookPos);
+        this._updateLibraryObjects(clampedDt);
+
+        // Smoothly release the desk header/dock vertical viewOffset inside the 3D library
+        const viewW = this.container.clientWidth || window.innerWidth;
+        const viewH = this.container.clientHeight || window.innerHeight;
+        const deskOffY = (this.uiInsets.bottom - this.uiInsets.top) * 0.5;
+        const blendedOffY = deskOffY * (1 - this.libraryBlend);
+        if (Math.abs((this._lastViewOffY ?? -9999) - blendedOffY) > 0.25) {
+          this._lastViewOffY = blendedOffY;
+          this.camera.setViewOffset(viewW, viewH, 0, blendedOffY, viewW, viewH);
+        }
+
+        if (this.libraryBlend <= 0.0005) {
+          this.camera.position.copy(this._deskCamPos);
+          this.camera.lookAt(this._deskLookPos);
+        } else if (this.libraryBlend >= 0.9995) {
+          this.camera.position.copy(this._libCamPos);
+          this.camera.lookAt(this._libLookPos);
+        } else {
+          // Graceful cubic-eased flight arc across the study room
+          const b = this.libraryBlend;
+          const ease = b * b * (3 - 2 * b);
+          const arcLift = Math.sin(ease * Math.PI) * 1.35;
+          this.camera.position.lerpVectors(this._deskCamPos, this._libCamPos, ease);
+          this.camera.position.y += arcLift;
+          const lookBlend = this._tmpVecA.lerpVectors(this._deskLookPos, this._libLookPos, ease);
+          this.camera.lookAt(lookBlend);
+        }
 
         this.renderer.render(this.scene, this.camera);
       }
@@ -3647,6 +6131,30 @@ a{color:inherit;text-decoration:inherit}
       const toastBox = document.getElementById('toast-box');
 
       const btnUpload = document.getElementById('btn-upload');
+      const btnLibrary = document.getElementById('btn-library');
+      const libraryCountBadge = document.getElementById('library-count-badge');
+      const btnBackToDesk = document.getElementById('btn-back-to-desk');
+      const btnLibAdd = document.getElementById('btn-lib-add');
+      const btnLibTheme = document.getElementById('btn-lib-theme');
+      const libThemeIcon = document.getElementById('lib-theme-icon');
+      const libraryMetaLabel = document.getElementById('library-meta-label');
+      const libSearchWrap = document.getElementById('lib-search-wrap');
+      const libSearchInput = document.getElementById('lib-search-input');
+      const librarySpaceHint = document.getElementById('library-space-hint');
+      const libraryHoverPill = document.getElementById('library-hover-pill');
+      const libraryHoverTitle = document.getElementById('library-hover-title');
+      const libraryHoverSub = document.getElementById('library-hover-sub');
+      const libraryInspector = document.getElementById('library-inspector');
+      const libInspTitle = document.getElementById('lib-insp-title');
+      const libInspMeta = document.getElementById('lib-insp-meta');
+      const libInspOnDesk = document.getElementById('lib-insp-ondesk');
+      const libInspProgressFill = document.getElementById('lib-insp-progress-fill');
+      const btnInspRead = document.getElementById('btn-insp-read');
+      const btnInspReadLabel = document.getElementById('btn-insp-read-label');
+      const btnInspShiftLeft = document.getElementById('btn-insp-shift-left');
+      const btnInspShiftRight = document.getElementById('btn-insp-shift-right');
+      const btnInspPutBack = document.getElementById('btn-insp-putback');
+      const btnInspRemove = document.getElementById('btn-insp-remove');
       const btnPrev = document.getElementById('btn-prev');
       const btnNext = document.getElementById('btn-next');
       const pageStatus = document.getElementById('page-status');
@@ -3845,23 +6353,80 @@ a{color:inherit;text-decoration:inherit}
         progressBar.style.width = `${pct.toFixed(1)}%`;
         progressBar.parentElement.setAttribute('aria-valuenow', Math.round(pct));
 
+        if (engine.provider.id) {
+          LibraryStore.updateProgress(engine.provider.id, engine.state, engine.maxState);
+          sync3DLibrary();
+        }
+
         renderBookmarkList();
       }
 
       engine.onStateChange = updateUI;
 
+      const pageJumpForm = document.getElementById('page-jump-form');
+      const pageJumpInput = document.getElementById('page-jump-input');
+
+      if (pageJumpForm && pageJumpInput) {
+        pageJumpForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!engine.provider) return;
+          const num = parseInt(pageJumpInput.value, 10);
+          if (!Number.isFinite(num)) return;
+          const clamped = Math.max(1, Math.min(engine.provider.pageCount, num));
+          engine.jumpToPage(clamped);
+          pageJumpInput.value = '';
+          closeAllPopovers();
+        });
+      }
+
       let thumbRun = 0;
+      let thumbObserver = null;
       async function buildThumbnails(provider) {
         const run = ++thumbRun;
+        if (thumbObserver) {
+          thumbObserver.disconnect();
+          thumbObserver = null;
+        }
         let queue = Promise.resolve();
         bookTitleLabel.textContent = provider.title;
-        bookMetaLabel.textContent = `${provider.pageCount} pages. Select one to jump to it.`;
+        bookMetaLabel.textContent = `${provider.pageCount} pages. Select one or enter a page number.`;
+        if (pageJumpInput) pageJumpInput.max = String(provider.pageCount);
         thumbGrid.innerHTML = '';
 
-        const limit = Math.min(provider.pageCount, 48);
-        for (let p = 1; p <= limit; p++) {
+        const renderThumb = (btn, p) => {
+          if (btn.dataset.loaded || run !== thumbRun) return;
+          btn.dataset.loaded = '1';
+          queue = queue
+            .then(() => (run !== thumbRun ? null : provider.getThumbnailDataUrl(p)))
+            .then((url) => {
+              const box = btn.querySelector('div');
+              if (url && box && run === thumbRun) {
+                box.innerHTML = `<img src="${url}" alt="" class="h-full w-full object-cover" />`;
+              }
+            })
+            .catch(() => {});
+        };
+
+        if ('IntersectionObserver' in window) {
+          thumbObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const btn = entry.target;
+                thumbObserver.unobserve(btn);
+                renderThumb(btn, Number(btn.dataset.page));
+              });
+            },
+            { root: thumbGrid, rootMargin: '120px' }
+          );
+        }
+
+        const frag = document.createDocumentFragment();
+        for (let p = 1; p <= provider.pageCount; p++) {
           const btn = document.createElement('button');
           btn.type = 'button';
+          btn.dataset.page = String(p);
+          btn.setAttribute('aria-label', p === 1 ? 'Go to cover' : `Go to page ${p}`);
           btn.className = 'group flex shrink-0 flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1.5 transition hover:border-amber-400/60 hover:bg-white/10';
           btn.innerHTML = `
             <div class="flex h-24 w-16 items-center justify-center overflow-hidden rounded-lg bg-stone-800 text-[10px] text-stone-400">
@@ -3873,43 +6438,370 @@ a{color:inherit;text-decoration:inherit}
             engine.jumpToPage(p);
             closeAllPopovers();
           });
-          thumbGrid.appendChild(btn);
-
-          // Lazy render thumbnail image
-          btn.setAttribute('aria-label', p === 1 ? 'Go to cover' : `Go to page ${p}`);
-          queue = queue.then(() => run !== thumbRun ? null : provider.getThumbnailDataUrl(p).then((url) => {
-            const box = btn.querySelector('div');
-            if (box && run === thumbRun) box.innerHTML = `<img src="${url}" alt="" class="h-full w-full object-cover" />`;
-          })).catch(() => {});
+          frag.appendChild(btn);
+          if (thumbObserver) thumbObserver.observe(btn);
+          else if (p <= 24) renderThumb(btn, p);
         }
+        thumbGrid.appendChild(frag);
       }
 
-      async function loadPdfFile(file) {
-        if (!file || !file.name.toLowerCase().endsWith('.pdf')) {
-          showToast('That file isn’t a PDF. Choose a .pdf file.');
+      /* -------------------------------------------------------------------
+       * 3D LIBRARY CONTROLLER (WALK TO SHELF, PICK UP, SHIFT, CARRY TO DESK)
+       * ------------------------------------------------------------------- */
+      let isSwitchingBook = false;
+      let confirmingDeleteId = null;
+      let confirmDeleteTimer = null;
+      let libHintTimer = null;
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes <= 0) return '';
+        if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      }
+
+      function getBookProgressPct(book) {
+        if (!book || !book.maxState) return 0;
+        return Math.max(0, Math.min(100, Math.round(((book.lastState || 0) / book.maxState) * 100)));
+      }
+
+      function getBookStatusText(book) {
+        const st = book.lastState || 0;
+        if (st <= 0) return `${book.pageCount} pages · Cover`;
+        if (book.maxState && st >= book.maxState) return `${book.pageCount} pages · Finished`;
+        const pNum = Math.min(book.pageCount, st * 2);
+        return `Page ${pNum} of ${book.pageCount}`;
+      }
+
+      function sync3DLibrary() {
+        const books = LibraryStore.getBooks();
+        const activeId = LibraryStore.getActiveId();
+        libraryCountBadge.textContent = String(books.length);
+        const sizeStr = formatBytes(LibraryStore.getTotalBytes());
+        const countStr = books.length === 1 ? '1 volume' : `${books.length} volumes`;
+        libraryMetaLabel.textContent = sizeStr ? `${countStr} · ${sizeStr}` : `${countStr} · Saved locally`;
+        libSearchWrap.classList.toggle('is-hidden', books.length < 4);
+        engine.syncLibraryBooks(books, activeId);
+        renderLibraryHUD();
+      }
+
+      function renderLibraryHUD() {
+        const inLib = engine.sceneMode === 'library';
+        document.body.classList.toggle('in-library', inLib);
+
+        if (!inLib) {
+          libraryInspector.classList.remove('is-open');
+          libraryHoverPill.classList.remove('is-visible');
           return;
         }
-        try {
-          showToast(`Binding "${file.name}"…`);
-          const buf = await file.arrayBuffer();
-          const pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
-          const provider = new PdfBookProvider(pdfDoc, file.name);
-          await provider.init();
-          await engine.loadProvider(provider);
-          buildThumbnails(provider);
-          showToast(`Bound "${provider.title}" (${provider.pageCount} pages)`);
-        } catch (err) {
-          console.error(err);
-          showToast('Couldn’t open that PDF. It may be damaged or password-protected.');
+
+        const books = LibraryStore.getBooks();
+        const activeId = LibraryStore.getActiveId();
+
+        // Held / Picked-up 3D Book Inspector Card
+        const heldBook = engine.inspectedBookId ? LibraryStore.getBook(engine.inspectedBookId) : null;
+        if (heldBook) {
+          libraryHoverPill.classList.remove('is-visible');
+          libraryInspector.classList.add('is-open');
+          const idx = books.findIndex((b) => b.id === heldBook.id);
+          const isActive = heldBook.id === activeId;
+          const pct = getBookProgressPct(heldBook);
+          const sz = heldBook.sizeBytes ? ` · ${formatBytes(heldBook.sizeBytes)}` : '';
+
+          libInspTitle.textContent = heldBook.title;
+          libInspMeta.textContent = `${getBookStatusText(heldBook)}${sz}`;
+          libInspOnDesk.classList.toggle('hidden', !isActive);
+          libInspProgressFill.style.width = `${pct}%`;
+          btnInspReadLabel.textContent = isActive ? 'Return to Desk' : 'Carry to Desk';
+
+          btnInspShiftLeft.disabled = idx <= 0;
+          btnInspShiftRight.disabled = idx < 0 || idx >= books.length - 1;
+
+          btnInspRemove.classList.toggle('hidden', !!heldBook.isDemo);
+          const confirming = confirmingDeleteId === heldBook.id;
+          btnInspRemove.classList.toggle('is-confirming', confirming);
+          btnInspRemove.textContent = confirming ? 'Remove?' : 'Remove';
+          return;
+        }
+
+        libraryInspector.classList.remove('is-open');
+
+        // Hover Whisper Pill over 3D Spines / "+ Add PDF" Glass Slot
+        if (engine.hoveredAddSlot) {
+          libraryHoverTitle.textContent = 'Add PDFs to your shelf';
+          libraryHoverSub.textContent = 'Click to browse';
+          libraryHoverPill.classList.add('is-visible');
+        } else if (engine.hoveredShelfBookId) {
+          const b = LibraryStore.getBook(engine.hoveredShelfBookId);
+          if (b) {
+            libraryHoverTitle.textContent = b.title;
+            libraryHoverSub.textContent = `${getBookStatusText(b)} · Click to pick up`;
+            libraryHoverPill.classList.add('is-visible');
+          } else {
+            libraryHoverPill.classList.remove('is-visible');
+          }
+        } else {
+          libraryHoverPill.classList.remove('is-visible');
         }
       }
 
-      // Dock button listeners
+      function enter3DLibrary() {
+        closeAllPopovers();
+        confirmingDeleteId = null;
+        sync3DLibrary();
+        engine.enterLibrary();
+        librarySpaceHint.classList.add('is-shown');
+        clearTimeout(libHintTimer);
+        libHintTimer = setTimeout(() => {
+          librarySpaceHint.classList.remove('is-shown');
+        }, 4200);
+      }
+
+      function exit3DLibrary() {
+        confirmingDeleteId = null;
+        librarySpaceHint.classList.remove('is-shown');
+        engine.exitLibrary();
+      }
+
+      async function createProviderForEntry(entry) {
+        if (entry.isDemo) {
+          const demo = new DemoBookProvider();
+          demo.getCoverDataUrl().then((url) => {
+            if (url) {
+              LibraryStore.setCachedCover(LibraryStore.DEMO_ID, url);
+              sync3DLibrary();
+            }
+          }).catch(() => {});
+          return demo;
+        }
+        const buf = await LibraryStore.getPdfBuffer(entry.id);
+        if (!buf) return null;
+        const pdfDoc = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
+        const provider = new PdfBookProvider(pdfDoc, entry.fileName || entry.title, entry.id);
+        await provider.init();
+        return provider;
+      }
+
+      async function openBookOnDesk(bookId, { carryFromLibrary = false, silent = false } = {}) {
+        if (isSwitchingBook) return;
+        const entry = LibraryStore.getBook(bookId);
+        if (!entry) return;
+
+        // If already the book resting on the desk, just glide cleanly back to the desk!
+        if (carryFromLibrary && engine.provider && engine.provider.id === entry.id) {
+          exit3DLibrary();
+          return;
+        }
+
+        isSwitchingBook = true;
+        try {
+          if (carryFromLibrary) {
+            engine.startCarryToDesk(entry.id);
+            librarySpaceHint.classList.remove('is-shown');
+          }
+
+          const providerPromise = createProviderForEntry(entry);
+          const flightDelay = carryFromLibrary
+            ? new Promise((res) => setTimeout(res, 430))
+            : Promise.resolve();
+
+          const [provider] = await Promise.all([providerPromise, flightDelay]);
+          if (!provider) {
+            engine.finishCarryToDesk();
+            showToast(`Couldn’t find saved data for “${entry.title}”.`);
+            await LibraryStore.removeBook(entry.id);
+            sync3DLibrary();
+            isSwitchingBook = false;
+            await openBookOnDesk(LibraryStore.getActiveId(), { carryFromLibrary: false, silent: true });
+            return;
+          }
+
+          LibraryStore.setActiveId(entry.id);
+          await engine.loadProvider(provider, entry.lastState || 0);
+          engine.finishCarryToDesk();
+          buildThumbnails(provider);
+          sync3DLibrary();
+          if (carryFromLibrary) {
+            TactileAudio.playCoverThud();
+          }
+          if (!silent) {
+            const resumeTxt = entry.lastState > 0 ? ' · Resumed' : '';
+            showToast(`Placed “${entry.title}” on desk${resumeTxt}`);
+          }
+        } catch (err) {
+          console.error(err);
+          engine.finishCarryToDesk();
+          showToast(`Couldn’t open “${entry.title}”.`);
+        } finally {
+          isSwitchingBook = false;
+        }
+      }
+
+      async function importPdfFiles(fileList) {
+        const files = Array.from(fileList || []).filter(Boolean);
+        if (files.length === 0) return;
+
+        const pdfs = files.filter((f) => f.name.toLowerCase().endsWith('.pdf'));
+        if (pdfs.length === 0) {
+          showToast('Choose one or more .pdf files.');
+          return;
+        }
+
+        const startedInLibrary = engine.sceneMode === 'library';
+        let addedCount = 0;
+        let lastAddedId = null;
+        let duplicateHit = null;
+        let anyNotPersisted = false;
+
+        showToast(pdfs.length === 1 ? `Binding “${pdfs[0].name}”…` : `Binding ${pdfs.length} PDFs for your library…`);
+
+        for (const file of pdfs) {
+          const dup = LibraryStore.findDuplicate(file.name, file.size);
+          if (dup) {
+            duplicateHit = dup;
+            continue;
+          }
+          try {
+            const rawBuf = await file.arrayBuffer();
+            const pdfDoc = await pdfjsLib.getDocument({ data: rawBuf.slice(0) }).promise;
+            const bookId = `pdf_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+            const provider = new PdfBookProvider(pdfDoc, file.name, bookId);
+            await provider.init();
+            const coverUrl = await provider.getCoverDataUrl().catch(() => '');
+            const innerPages = Math.max(1, provider.pageCount - 1);
+            const maxState = Math.ceil((innerPages + 1) / 2) + 1;
+
+            const { persisted } = await LibraryStore.addBook({
+              id: bookId,
+              title: provider.title,
+              fileName: file.name,
+              pageCount: provider.pageCount,
+              sizeBytes: file.size,
+              maxState,
+              buffer: rawBuf,
+              coverUrl
+            });
+            if (!persisted) anyNotPersisted = true;
+            provider.dispose();
+            addedCount++;
+            lastAddedId = bookId;
+          } catch (err) {
+            console.error(err);
+            showToast(`Couldn’t open “${file.name}”. It may be damaged or password-protected.`);
+          }
+        }
+
+        sync3DLibrary();
+
+        if (lastAddedId) {
+          if (startedInLibrary) {
+            // Pull the freshly bound book right off the 3D wooden shelf into your hand!
+            engine.inspectBook(lastAddedId);
+            showToast(
+              addedCount > 1
+                ? (anyNotPersisted ? `Shelved ${addedCount} books (storage full — session only)` : `Shelved ${addedCount} books in your 3D library`)
+                : (anyNotPersisted ? 'Shelved (browser storage full — session only)' : `Shelved “${LibraryStore.getBook(lastAddedId).title}”`)
+            );
+          } else {
+            await openBookOnDesk(lastAddedId, { carryFromLibrary: false, silent: true });
+            const added = LibraryStore.getBook(lastAddedId);
+            showToast(
+              addedCount > 1
+                ? `Added ${addedCount} books to your library`
+                : (anyNotPersisted ? `Bound “${added.title}” (session only)` : `Bound “${added.title}” & saved to Library`)
+            );
+          }
+        } else if (duplicateHit) {
+          if (startedInLibrary) {
+            engine.inspectBook(duplicateHit.id);
+            showToast(`Already on shelf — picked up “${duplicateHit.title}”`);
+          } else {
+            await openBookOnDesk(duplicateHit.id, { carryFromLibrary: false, silent: true });
+            showToast(`Already in library — placed “${duplicateHit.title}” on desk`);
+          }
+        }
+      }
+
+      engine.onLibraryChange = renderLibraryHUD;
+      engine.onLibraryAddClick = () => fileInput.click();
+      engine.onLibraryBookCarry = (bookId) => openBookOnDesk(bookId, { carryFromLibrary: true });
+
+      // Dock & 3D Library button listeners
       btnUpload.addEventListener('click', () => fileInput.click());
+      btnLibAdd.addEventListener('click', () => fileInput.click());
       fileInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) {
-          loadPdfFile(e.target.files[0]);
+        if (e.target.files && e.target.files.length > 0) {
+          importPdfFiles(e.target.files);
           fileInput.value = '';
+        }
+      });
+
+      btnLibrary.addEventListener('click', enter3DLibrary);
+      btnBackToDesk.addEventListener('click', exit3DLibrary);
+
+      libSearchInput.addEventListener('input', (e) => {
+        engine.setLibraryFilter(e.target.value || '');
+      });
+
+      btnInspRead.addEventListener('click', () => {
+        if (!engine.inspectedBookId) return;
+        openBookOnDesk(engine.inspectedBookId, { carryFromLibrary: true });
+      });
+
+      btnInspPutBack.addEventListener('click', () => {
+        confirmingDeleteId = null;
+        engine.putBackInspectedBook();
+      });
+
+      function shiftInspectedBook(delta) {
+        if (!engine.inspectedBookId) return;
+        if (LibraryStore.shiftBook(engine.inspectedBookId, delta)) {
+          TactileAudio.playPageLand();
+          sync3DLibrary();
+          // Re-center shelf subtly around the book's newly shifted wooden slot
+          const entry = engine.libraryBooks.find((b) => b.id === engine.inspectedBookId);
+          if (entry) {
+            engine.libraryPanTargetX = THREE.MathUtils.clamp(entry.slotPos.x * 0.65, -engine.libraryMaxPanX, engine.libraryMaxPanX);
+            engine.libraryPanTargetY = THREE.MathUtils.clamp((entry.slotPos.y - 2.7) * 0.65, -engine.libraryMaxPanY, engine.libraryMaxPanY);
+          }
+        }
+      }
+
+      btnInspShiftLeft.addEventListener('click', () => shiftInspectedBook(-1));
+      btnInspShiftRight.addEventListener('click', () => shiftInspectedBook(1));
+
+      btnInspRemove.addEventListener('click', async () => {
+        const id = engine.inspectedBookId;
+        if (!id || id === LibraryStore.DEMO_ID) return;
+        if (confirmingDeleteId !== id) {
+          confirmingDeleteId = id;
+          clearTimeout(confirmDeleteTimer);
+          confirmDeleteTimer = setTimeout(() => {
+            confirmingDeleteId = null;
+            renderLibraryHUD();
+          }, 3200);
+          renderLibraryHUD();
+          return;
+        }
+        clearTimeout(confirmDeleteTimer);
+        confirmingDeleteId = null;
+        const wasActive = LibraryStore.getActiveId() === id;
+        const res = await LibraryStore.removeBook(id);
+        if (!res) return;
+        engine.inspectedBookId = null;
+        sync3DLibrary();
+        showToast(`Removed “${res.removed.title}” from library`);
+        if (wasActive && res.nextActiveId) {
+          // Quietly place the next available book onto the desk behind you
+          const fallbackEntry = LibraryStore.getBook(res.nextActiveId);
+          if (fallbackEntry) {
+            const p = await createProviderForEntry(fallbackEntry);
+            if (p) {
+              LibraryStore.setActiveId(fallbackEntry.id);
+              await engine.loadProvider(p, fallbackEntry.lastState || 0);
+              buildThumbnails(p);
+              sync3DLibrary();
+            }
+          }
         }
       });
 
@@ -3925,13 +6817,16 @@ a{color:inherit;text-decoration:inherit}
       btnZoomIn.addEventListener('click', () => engine.adjustZoom(-0.14));
       btnZoomOut.addEventListener('click', () => engine.adjustZoom(0.14));
 
-      btnTheme.addEventListener('click', () => {
+      function cycleAtmosphere() {
         const t = engine.cycleTheme();
         document.body.dataset.theme = t.id;
         themeIcon.dataset.theme = t.id;
+        libThemeIcon.dataset.theme = t.id;
         themeLabel.textContent = t.name;
-        showToast(`Desk Atmosphere: ${t.name}`);
-      });
+        showToast(`Study Atmosphere: ${t.name}`);
+      }
+      btnTheme.addEventListener('click', cycleAtmosphere);
+      btnLibTheme.addEventListener('click', cycleAtmosphere);
 
       btnThumbs.addEventListener('click', () => {
         const willOpen = !thumbDrawer.classList.contains('is-open');
@@ -3994,13 +6889,43 @@ a{color:inherit;text-decoration:inherit}
         showToast(next ? 'Page audio enabled' : 'Page audio muted');
       });
 
-      // Keyboard navigation
+      // Keyboard navigation (Desk & 3D Library Space)
       window.addEventListener('keydown', (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         const tag = e.target && e.target.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') {
+          if (e.key === 'Escape') e.target.blur();
+          return;
+        }
         if (e.key === ' ' && (tag === 'BUTTON' || tag === 'A')) return;
         if (coffeeModal.classList.contains('is-open') && e.key !== 'Escape') return;
+
+        if (e.key === 'l' || e.key === 'L') {
+          e.preventDefault();
+          if (engine.sceneMode === 'library') exit3DLibrary();
+          else enter3DLibrary();
+          return;
+        }
+
+        if (engine.sceneMode === 'library') {
+          if (e.key === 'Escape') {
+            if (engine.inspectedBookId) engine.putBackInspectedBook();
+            else exit3DLibrary();
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            if (e.shiftKey && engine.inspectedBookId) shiftInspectedBook(-1);
+            else engine.stepInspectBook(-1);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            if (e.shiftKey && engine.inspectedBookId) shiftInspectedBook(1);
+            else engine.stepInspectBook(1);
+          } else if (e.key === 'Enter' && engine.inspectedBookId) {
+            e.preventDefault();
+            openBookOnDesk(engine.inspectedBookId, { carryFromLibrary: true });
+          }
+          return;
+        }
+
         if (e.key === 'ArrowRight' || e.key === ' ') {
           e.preventDefault();
           engine.advance(1, false);
@@ -4041,8 +6966,8 @@ a{color:inherit;text-decoration:inherit}
         dragDepth = 0;
         dropOverlay.classList.add('hidden');
         dropOverlay.classList.remove('flex');
-        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-          loadPdfFile(e.dataTransfer.files[0]);
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          importPdfFiles(e.dataTransfer.files);
         }
       });
 
@@ -4054,11 +6979,20 @@ a{color:inherit;text-decoration:inherit}
         window.visualViewport.addEventListener('resize', handleResize);
       }
 
-      // Load built-in illustrated demo book immediately
-      const demo = new DemoBookProvider();
-      engine.loadProvider(demo).then(() => {
-        buildThumbnails(demo);
-      });
+      // Hydrate persistent library, build 3D bookshelf & restore last active volume on desk
+      (async () => {
+        const demoPreview = new DemoBookProvider();
+        demoPreview.getCoverDataUrl().then((url) => {
+          if (url) {
+            LibraryStore.setCachedCover(LibraryStore.DEMO_ID, url);
+            sync3DLibrary();
+          }
+        }).catch(() => {});
+
+        await LibraryStore.init();
+        sync3DLibrary();
+        await openBookOnDesk(LibraryStore.getActiveId(), { carryFromLibrary: false, silent: true });
+      })();
 
       // Main animation loop
       let lastTime = performance.now();
