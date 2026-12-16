@@ -4001,6 +4001,84 @@ a{color:inherit;text-decoration:inherit}
         this.shelfBooksGroup.add(g);
       }
 
+      _createRoundedShelfSpineGeometry(thickness, height, zStart, bow) {
+        // Smooth curved hardcover spine strictly in z >= zStart (zero coplanar overlap with cover boards)
+        const segX = 14;
+        const halfT = thickness * 0.5;
+        const pts = [];
+        for (let i = 0; i <= segX; i++) {
+          const u = i / segX;
+          const x = -halfT + u * thickness;
+          const z = zStart + Math.pow(Math.sin(u * Math.PI), 0.58) * bow;
+          pts.push({ u, x, z });
+        }
+
+        // Outer curved spine strip (group 0 -> spineMat)
+        const positions = [];
+        const uvs = [];
+        const indices = [];
+
+        for (let i = 0; i <= segX; i++) {
+          const { u, x, z } = pts[i];
+          positions.push(x, 0, z, x, height, z);
+          uvs.push(u, 0, u, 1);
+        }
+        for (let i = 0; i < segX; i++) {
+          const a = i * 2;
+          const b = a + 1;
+          const c = a + 2;
+          const d = a + 3;
+          indices.push(a, c, b, b, c, d);
+        }
+        const spineIdxCount = indices.length;
+
+        // Clean top & bottom curved end-caps strictly in z >= zStart (group 1 -> clothEdgeMat)
+        const topCenterIdx = positions.length / 3;
+        positions.push(0, height, zStart);
+        uvs.push(0.5, 0.5);
+        const topRingStart = positions.length / 3;
+        for (let i = 0; i <= segX; i++) {
+          positions.push(pts[i].x, height, pts[i].z);
+          uvs.push(pts[i].u, 0.5);
+        }
+        for (let i = 0; i < segX; i++) {
+          indices.push(topCenterIdx, topRingStart + i, topRingStart + i + 1);
+        }
+
+        const botCenterIdx = positions.length / 3;
+        positions.push(0, 0, zStart);
+        uvs.push(0.5, 0.5);
+        const botRingStart = positions.length / 3;
+        for (let i = 0; i <= segX; i++) {
+          positions.push(pts[i].x, 0, pts[i].z);
+          uvs.push(pts[i].u, 0.5);
+        }
+        for (let i = 0; i < segX; i++) {
+          indices.push(botCenterIdx, botRingStart + i + 1, botRingStart + i);
+        }
+
+        // Subtle inner spine backing strip at z = zStart so no gap is ever seen from inside top/bottom
+        const backStart = positions.length / 3;
+        positions.push(
+          -halfT, 0, zStart,
+          halfT, 0, zStart,
+          halfT, height, zStart,
+          -halfT, height, zStart
+        );
+        uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
+        indices.push(backStart, backStart + 2, backStart + 1, backStart, backStart + 3, backStart + 2);
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(indices);
+        geo.clearGroups();
+        geo.addGroup(0, spineIdxCount, 0);
+        geo.addGroup(spineIdxCount, indices.length - spineIdxCount, 1);
+        geo.computeVertexNormals();
+        return geo;
+      }
+
       _createShelfBookObject(book, isActive) {
         const palette = getBookPalette(book);
         const pages = Math.max(4, book.pageCount || 10);
@@ -4011,6 +4089,10 @@ a{color:inherit;text-decoration:inherit}
         const height = book.isDemo ? 2.14 : (2.00 + (Math.abs(hash) % 19) * 0.01);
         const depth = 1.48;
         const boardT = 0.032;
+        const spineBow = Math.min(0.052, Math.max(0.026, thickness * 0.135));
+        const seamZ = depth * 0.5 - spineBow;
+        const boardDepth = depth - spineBow;
+        const boardCenterZ = -depth * 0.5 + boardDepth * 0.5;
 
         const group = new THREE.Group();
 
@@ -4029,64 +4111,63 @@ a{color:inherit;text-decoration:inherit}
           map: spineTex,
           bumpMap: this.clothBump,
           bumpScale: 0.005,
-          roughness: 0.56,
+          roughness: 0.54,
           metalness: 0.14
         });
 
-        // Smooth satin hardcover front face — NO coarse bump grid so typography stays razor-sharp!
+        // Smooth satin hardcover front face — zero coplanar overlap & crisp typography
         const frontCoverMat = new THREE.MeshStandardMaterial({
           map: fallbackCoverTex,
           roughness: 0.44,
           metalness: 0.04
         });
 
-        // Front hardcover board (+x face shows crisp high-res PDF Page 1 cover)
+        // Front hardcover board (+x face shows crisp high-res PDF Page 1 cover, stops cleanly at seamZ)
         const frontBoard = new THREE.Mesh(
-          new THREE.BoxGeometry(boardT, height, depth),
+          new THREE.BoxGeometry(boardT, height, boardDepth),
           [frontCoverMat, clothEdgeMat, clothEdgeMat, clothEdgeMat, clothEdgeMat, clothEdgeMat]
         );
-        frontBoard.position.set(thickness * 0.5 - boardT * 0.5, height * 0.5, 0);
+        frontBoard.position.set(thickness * 0.5 - boardT * 0.5, height * 0.5, boardCenterZ);
         group.add(frontBoard);
 
-        // Back hardcover board (-x face)
+        // Back hardcover board (-x face, stops cleanly at seamZ)
         const backBoard = new THREE.Mesh(
-          new THREE.BoxGeometry(boardT, height, depth),
+          new THREE.BoxGeometry(boardT, height, boardDepth),
           clothEdgeMat
         );
-        backBoard.position.set(-thickness * 0.5 + boardT * 0.5, height * 0.5, 0);
+        backBoard.position.set(-thickness * 0.5 + boardT * 0.5, height * 0.5, boardCenterZ);
         group.add(backBoard);
 
-        // Spine bridge (+z face)
-        const spineCap = new THREE.Mesh(
-          new THREE.BoxGeometry(thickness, height, 0.042),
-          [clothEdgeMat, clothEdgeMat, clothEdgeMat, clothEdgeMat, spineMat, clothEdgeMat]
-        );
-        spineCap.position.set(0, height * 0.5, depth * 0.5 - 0.02);
+        // Smoothly rounded curved hardcover spine strictly in z >= seamZ (zero Z-fighting!)
+        const spineGeo = this._createRoundedShelfSpineGeometry(thickness, height, seamZ, spineBow);
+        const spineCap = new THREE.Mesh(spineGeo, [spineMat, clothEdgeMat]);
         group.add(spineCap);
 
-        // Recessed cream page block with realistic hardcover overhang
-        const innerW = Math.max(0.12, thickness - boardT * 2 + 0.004);
+        // Recessed cream page block safely inside both boards and behind seamZ
+        const innerW = Math.max(0.11, thickness - boardT * 2 - 0.004);
+        const pageDepth = Math.max(0.5, boardDepth - 0.075);
         const pageBlock = new THREE.Mesh(
-          new THREE.BoxGeometry(innerW, height - 0.10, depth - 0.09),
+          new THREE.BoxGeometry(innerW, height - 0.10, pageDepth),
           this.pageEdgeMat
         );
-        pageBlock.position.set(0, height * 0.5, -0.025);
+        pageBlock.position.set(0, height * 0.5, boardCenterZ + 0.01);
         group.add(pageBlock);
 
-        // Woven crimson/gold headband details at top & bottom of the spine text block
-        const hbW = Math.max(0.11, innerW - 0.01);
-        const topHb = new THREE.Mesh(new THREE.BoxGeometry(hbW, 0.036, 0.045), this.headbandMat);
-        topHb.position.set(0, height - 0.052, depth * 0.5 - 0.055);
-        const botHb = new THREE.Mesh(new THREE.BoxGeometry(hbW, 0.036, 0.045), this.headbandMat);
-        botHb.position.set(0, 0.052, depth * 0.5 - 0.055);
+        // Woven crimson/gold headband details tucked cleanly behind the curved spine
+        const hbW = Math.max(0.10, innerW - 0.008);
+        const hbZ = seamZ - 0.024;
+        const topHb = new THREE.Mesh(new THREE.BoxGeometry(hbW, 0.036, 0.038), this.headbandMat);
+        topHb.position.set(0, height - 0.052, hbZ);
+        const botHb = new THREE.Mesh(new THREE.BoxGeometry(hbW, 0.036, 0.038), this.headbandMat);
+        botHb.position.set(0, 0.052, hbZ);
         group.add(topHb, botHb);
 
-        // Delicate crimson silk ribbon bookmark peeking at the top of the spine if read/active
+        // Delicate crimson silk ribbon bookmark peeking at the top of the curved spine if read/active
         const ribbonTab = new THREE.Mesh(
           new THREE.BoxGeometry(0.052, 0.22, 0.018),
           this.ribbonMat
         );
-        ribbonTab.position.set(0.01, height - 0.04, depth * 0.5 + 0.014);
+        ribbonTab.position.set(0.01, height - 0.035, seamZ + spineBow * 0.65);
         ribbonTab.rotation.x = 0.22;
         ribbonTab.visible = isActive || (book.lastState || 0) > 0;
         group.add(ribbonTab);
@@ -4752,7 +4833,7 @@ a{color:inherit;text-decoration:inherit}
         this.bookRoot.add(this.turnBackMesh);
 
         // 6. ARTICULATED FLEXING SPINE + WOVEN SILK HEADBANDS + GUTTER LINING
-        const spineGeo = new THREE.PlaneGeometry(1, ch, 18, 44);
+        const spineGeo = new THREE.PlaneGeometry(1, ch, 12, 24);
         this.spineMesh = new THREE.Mesh(spineGeo, this.spineMat);
         this.spineMesh.castShadow = true;
         this.spineMesh.receiveShadow = true;
@@ -4885,8 +4966,8 @@ a{color:inherit;text-decoration:inherit}
       _updateSpineGeometry(openFactor, frontOuterX, frontOuterY, backOuterX, backOuterY, gutterY) {
         const geo = this.spineMesh.geometry;
         const pos = geo.attributes.position;
-        const segX = 18;
-        const segY = 44;
+        const segX = 12;
+        const segY = 24;
         const ch = this.pageHeight + this.boardOverhang * 2;
         const totalThick = this.blockThickness + this.boardThickness * 2;
 
@@ -5190,6 +5271,9 @@ a{color:inherit;text-decoration:inherit}
         let closedSide = 'front';
         let progressRatio = 0.5;
 
+        const innerSpreads = Math.max(1, this.maxState - 2);
+        const ratioAt = (st) => Math.max(0, Math.min(1, (st - 1) / innerSpreads));
+
         if (this.state === 0 && !this.isTurning) {
           frontAngle = 0;
           backAngle = 0;
@@ -5203,32 +5287,27 @@ a{color:inherit;text-decoration:inherit}
           closedSide = 'back';
           progressRatio = 1;
         } else if (this.isTurning && this.turnType === 'front-cover') {
-          const t = this.turnDir === 1 ? this.turnProgress : 1 - this.turnProgress;
-          const ease = t * t * (3 - 2 * t);
-          frontAngle = ease * Math.PI;
+          const t = Math.max(0, Math.min(1, this.turnDir === 1 ? this.turnProgress : 1 - this.turnProgress));
+          frontAngle = t * Math.PI;
           backAngle = 0;
-          openFactor = ease;
+          openFactor = t;
           closedSide = 'front';
-          progressRatio = 0.04 * ease;
+          progressRatio = 0;
         } else if (this.isTurning && this.turnType === 'back-cover') {
-          const t = this.turnDir === 1 ? this.turnProgress : 1 - this.turnProgress;
-          const ease = t * t * (3 - 2 * t);
+          const t = Math.max(0, Math.min(1, this.turnDir === 1 ? this.turnProgress : 1 - this.turnProgress));
           frontAngle = Math.PI;
-          backAngle = ease * Math.PI;
-          openFactor = 1 - ease;
+          backAngle = t * Math.PI;
+          openFactor = 1 - t;
           closedSide = 'back';
-          progressRatio = 1 - 0.04 * (1 - ease);
+          progressRatio = 1;
         } else {
           frontAngle = Math.PI;
           backAngle = 0;
           openFactor = 1;
-          const denom = Math.max(1, this.maxState - 1);
-          const ratioAt = (st) => Math.max(0.03, Math.min(0.97, st / denom));
           if (this.isTurning && this.turnType === 'page') {
-            const pr = this.turnProgress;
-            const k = pr * pr * (3 - 2 * pr);
+            const pr = Math.max(0, Math.min(1, this.turnProgress));
             const r0 = ratioAt(this.turnFromState);
-            progressRatio = r0 + (ratioAt(this.turnFromState + this.turnDir) - r0) * k;
+            progressRatio = r0 + (ratioAt(this.turnFromState + this.turnDir) - r0) * pr;
           } else {
             progressRatio = ratioAt(this.state);
           }
@@ -5254,30 +5333,58 @@ a{color:inherit;text-decoration:inherit}
         this.backCoverPivot.position.set(backPivotX, backPivotY, 0);
         this.backCoverPivot.rotation.z = effBackAngle;
 
-        const leftH = Math.max(0.016, totalBlock * progressRatio);
-        const rightH = Math.max(0.016, totalBlock * (1 - progressRatio));
+        const leftH = totalBlock * progressRatio;
+        const rightH = totalBlock * (1 - progressRatio);
 
         // Shared center-gutter height eliminates the vertical cliff between thin and thick stacks
-        const gutterY = bt + 0.02 + Math.min(leftH, rightH) * 0.28;
+        const gutterY = bt + 0.015 + Math.min(leftH, rightH) * 0.28;
         this._lastOpenFactor = openFactor;
-        this._lastRightH = rightH;
+        this._lastRightH = Math.max(0.016, rightH);
         this._lastGutterY = gutterY;
 
         const isClosedFront = this.state === 0 && !this.isTurning;
         const isClosedBack = this.state === this.maxState && !this.isTurning;
-        const showOpenPages = !isClosedFront && !isClosedBack;
+        const isFrontCoverTurn = this.isTurning && this.turnType === 'front-cover';
+        const isBackCoverTurn = this.isTurning && this.turnType === 'back-cover';
+        const isPageTurn = this.isTurning && this.turnType === 'page';
 
-        const showLeftBlock = this.state > 0 || (this.isTurning && this.turnType !== 'front-cover');
-        const showRightBlock = this.state < this.maxState || (this.isTurning && this.turnType !== 'back-cover');
+        const curSp = this.getSpreadPages(this.state);
+        const nxtSp = isPageTurn ? this.getSpreadPages(this.state + this.turnDir) : curSp;
+        const leftHasLeaf = isPageTurn
+          ? (this.turnDir === -1 ? Boolean(nxtSp.left) : Boolean(curSp.left))
+          : Boolean(curSp.left);
+        const rightHasLeaf = isPageTurn
+          ? (this.turnDir === 1 ? Boolean(nxtSp.right) : Boolean(curSp.right))
+          : Boolean(curSp.right);
 
-        this.leftBlockMesh.visible = showLeftBlock && leftH > 0.015;
-        this.rightBlockMesh.visible = showRightBlock && rightH > 0.015;
-
-        const turnKind = this.isTurning ? this.turnType : '';
-        const leftMin = turnKind === 'front-cover' ? 0.94 : 0.02;
-        const rightMin = turnKind === 'back-cover' ? 0.94 : 0.02;
-        this.leftPageMesh.visible = showOpenPages && openFactor > leftMin;
-        this.rightPageMesh.visible = showOpenPages && openFactor > rightMin;
+        // Never show a ghost left block/page on state 1 or during front-cover open/close
+        // (the front hardcover board's own inner endpaper already faces up cleanly!)
+        if (isClosedFront) {
+          this.leftBlockMesh.visible = false;
+          this.rightBlockMesh.visible = true;
+          this.leftPageMesh.visible = false;
+          this.rightPageMesh.visible = false;
+        } else if (isClosedBack) {
+          this.leftBlockMesh.visible = true;
+          this.rightBlockMesh.visible = false;
+          this.leftPageMesh.visible = false;
+          this.rightPageMesh.visible = false;
+        } else if (isFrontCoverTurn) {
+          this.leftBlockMesh.visible = false;
+          this.rightBlockMesh.visible = true;
+          this.leftPageMesh.visible = false;
+          this.rightPageMesh.visible = openFactor > 0.03;
+        } else if (isBackCoverTurn) {
+          this.leftBlockMesh.visible = true;
+          this.rightBlockMesh.visible = false;
+          this.leftPageMesh.visible = openFactor > 0.03;
+          this.rightPageMesh.visible = false;
+        } else {
+          this.leftBlockMesh.visible = leftHasLeaf && leftH > 0.012;
+          this.rightBlockMesh.visible = rightHasLeaf && rightH > 0.012;
+          this.leftPageMesh.visible = leftHasLeaf;
+          this.rightPageMesh.visible = rightHasLeaf;
+        }
 
         // Sculpt both resting pages and their underlying curved page-edge blocks together
         this._sculptPageAndBlock(
@@ -5358,7 +5465,7 @@ a{color:inherit;text-decoration:inherit}
 
         if ((this.state === 0 && dir === 1) || (this.state === 1 && dir === -1)) {
           this.turnType = 'front-cover';
-          this.turnVelocity = interactive ? 0 : 1.15;
+          this.turnVelocity = interactive ? 0 : 1.45;
           if (dir === 1) {
             // Prepare spread 1 pages before opening front cover
             const sp = this.getSpreadPages(1);
@@ -5370,7 +5477,7 @@ a{color:inherit;text-decoration:inherit}
           if (!interactive) TactileAudio.playCoverThud();
         } else if ((this.state === this.maxState - 1 && dir === 1) || (this.state === this.maxState && dir === -1)) {
           this.turnType = 'back-cover';
-          this.turnVelocity = interactive ? 0 : 1.15;
+          this.turnVelocity = interactive ? 0 : 1.45;
           if (dir === -1) {
             const sp = this.getSpreadPages(this.maxState - 1);
             this.leftPageMat.map = sp.left ? await this.provider.getPageTexture(sp.left) : this.endpaperTex;
@@ -5422,26 +5529,39 @@ a{color:inherit;text-decoration:inherit}
         if (this._finishing) return this._finishPromise;
         this._finishing = true;
         const prevState = this.state;
+        const wasCover = this.turnType !== 'page';
         if (completed) {
           this.state = Math.max(0, Math.min(this.maxState, this.state + this.turnDir));
           this.focusSide = this._defaultFocus(this.turnDir);
         }
-        // Hold the exact end pose while the resting pages receive their new textures
-        this.turnProgress = completed ? 1 : 0;
         this.turnVelocity = 0;
         this.isDraggingTurn = false;
-        let landed = Promise.resolve();
-        if (this.turnType === 'page') {
-          const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          this.landPhase = 0;
-          this._landDuration = calm ? 0.01 : 0.38;
-          this._landing = true;
-          landed = Promise.race([
-            new Promise((res) => { this._landResolve = res; }),
-            new Promise((res) => setTimeout(res, 1500))
-          ]);
-          TactileAudio.playPageLand();
+
+        // Hardcover open/close completes synchronously with zero async texture stall
+        if (wasCover) {
+          this.isTurning = false;
+          this.turnProgress = 0;
+          this.turnFrontMesh.visible = false;
+          this.turnBackMesh.visible = false;
+          this._syncBookLayout();
+          if (prevState !== this.state || completed) this._notifyState();
+          this._finishing = false;
+          this._finishPromise = null;
+          this._refreshVisiblePages().catch(() => {});
+          return Promise.resolve();
         }
+
+        // Hold the exact end pose for page turns while the resting pages settle
+        this.turnProgress = completed ? 1 : 0;
+        const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.landPhase = 0;
+        this._landDuration = calm ? 0.01 : 0.38;
+        this._landing = true;
+        const landed = Promise.race([
+          new Promise((res) => { this._landResolve = res; }),
+          new Promise((res) => setTimeout(res, 1500))
+        ]);
+        TactileAudio.playPageLand();
         this._syncBookLayout();
         this._finishPromise = (async () => {
           try { await Promise.all([this._refreshVisiblePages(), landed]); } catch (_) {}
@@ -5590,8 +5710,11 @@ a{color:inherit;text-decoration:inherit}
         const aspect = w / Math.max(1, h);
         const isClosed = !this.isTurning && (this.state === 0 || this.state === this.maxState);
         const single = this.isSinglePageMode();
+        const openF = this._lastOpenFactor !== undefined ? this._lastOpenFactor : (isClosed ? 0 : 1);
 
-        const targetW = single ? this.pageWidth * 1.08 : (isClosed ? this.pageWidth * 1.14 : this.pageWidth * 2.1);
+        const targetW = single
+          ? this.pageWidth * 1.08
+          : THREE.MathUtils.lerp(this.pageWidth * 1.14, this.pageWidth * 2.1, openF);
         const targetH = this.pageHeight * 1.08;
 
         const vFov = THREE.MathUtils.degToRad(this.camera.fov);
@@ -5776,7 +5899,7 @@ a{color:inherit;text-decoration:inherit}
               this.lastDragTime = performance.now();
               this.startTurn(dragDir, true);
             }
-            if (this.isDraggingTurn && this.isTurning) {
+            if (this.isDraggingTurn && this.isTurning && !this._turnLoading) {
               const now = performance.now();
               const span = Math.max(140, Math.min(340, el.clientWidth * 0.45));
               const raw = this.turnDir === 1 ? -(e.clientX - downX) / span : (e.clientX - downX) / span;
@@ -5875,7 +5998,7 @@ a{color:inherit;text-decoration:inherit}
 
           if (this.isDraggingTurn && this.isTurning) {
             const velocity = Math.abs(dx) / Math.max(1, dt);
-            const shouldComplete = this.turnProgress > 0.32 || velocity > 0.48 || this.dragVel > 0.9;
+            const shouldComplete = this.turnProgress > 0.25 || velocity > 0.36 || this.dragVel > 0.65;
             this.turnTarget = shouldComplete ? 1 : 0;
             this.turnVelocity = Math.max(-4.5, Math.min(4.5, this.dragVel));
             if (shouldComplete) {
@@ -5941,18 +6064,20 @@ a{color:inherit;text-decoration:inherit}
         // 1. Advance page / cover turn animation with smooth damped spring physics
         if (this.isTurning && !this.isDraggingTurn && !this._turnLoading && !this._finishing) {
           const isCover = this.turnType !== 'page';
-          const stiffness = isCover ? 24 : 34;
+          const stiffness = isCover ? 36 : 38;
           const damping = 2 * Math.sqrt(stiffness);
           const acc = (this.turnTarget - this.turnProgress) * stiffness - this.turnVelocity * damping;
           this.turnVelocity += acc * clampedDt;
           this.turnProgress = Math.max(0, Math.min(1, this.turnProgress + this.turnVelocity * clampedDt));
           this._syncBookLayout();
 
-          if (this.turnTarget === 1 && (this.turnProgress >= 0.985 || (this.turnProgress > 0.96 && Math.abs(this.turnVelocity) < 0.08))) {
+          const doneHi = isCover ? 0.978 : 0.985;
+          const doneLo = isCover ? 0.022 : 0.015;
+          if (this.turnTarget === 1 && (this.turnProgress >= doneHi || (this.turnProgress > 0.94 && Math.abs(this.turnVelocity) < 0.14))) {
             this.turnProgress = 1;
             this.turnVelocity = 0;
             this._finishTurn(true);
-          } else if (this.turnTarget === 0 && (this.turnProgress <= 0.015 || (this.turnProgress < 0.04 && Math.abs(this.turnVelocity) < 0.08))) {
+          } else if (this.turnTarget === 0 && (this.turnProgress <= doneLo || (this.turnProgress < 0.06 && Math.abs(this.turnVelocity) < 0.14))) {
             this.turnProgress = 0;
             this.turnVelocity = 0;
             this._finishTurn(false);
@@ -5998,7 +6123,7 @@ a{color:inherit;text-decoration:inherit}
           }
           ribbonNeedsSync = true;
         }
-        if (ribbonNeedsSync || !this.isTurning) {
+        if ((ribbonNeedsSync || !this.isTurning) && this.libraryBlend < 0.98) {
           const openF = this._lastOpenFactor !== undefined
             ? this._lastOpenFactor
             : ((this.state === 0 || this.state === this.maxState) ? 0 : 1);
@@ -6042,9 +6167,10 @@ a{color:inherit;text-decoration:inherit}
           dPos.needsUpdate = true;
         }
 
-        // 6. Smooth horizontal book centering on wooden desk
+        // 6. Tight, responsive horizontal book centering on wooden desk
         const smoothK = 1 - Math.exp(-clampedDt * 7.2);
-        this.bookShiftX += (this.bookTargetShiftX - this.bookShiftX) * smoothK;
+        const shiftK = 1 - Math.exp(-clampedDt * 14.5);
+        this.bookShiftX += (this.bookTargetShiftX - this.bookShiftX) * shiftK;
         this.bookRoot.position.x = this.bookShiftX;
 
         // 7. Smooth camera orbit, responsive framing & subtle living parallax
@@ -6355,7 +6481,9 @@ a{color:inherit;text-decoration:inherit}
 
         if (engine.provider.id) {
           LibraryStore.updateProgress(engine.provider.id, engine.state, engine.maxState);
-          sync3DLibrary();
+          if (engine.sceneMode === 'library') {
+            sync3DLibrary();
+          }
         }
 
         renderBookmarkList();
